@@ -1,0 +1,16 @@
+name: "Experiment C — Batch Size Sensitivity"
+experiment_type: batch_sensitivity
+preset: batch_sensitivity
+hypothesis: "Dimension efficiency rankings shift across batch sizes 1..128 as workloads transition between memory-bandwidth and compute-bound regimes."
+devices: ["cpu"]
+operations: ["linear"]
+dimensions: [63, 64, 65, 127, 128, 129, 255, 256, 257, 497, 511, 512, 513]
+batch_sizes: [1, 8, 16, 32, 64, 128]
+precisions: ["fp32"]
+contiguous_modes: [true]
+num_threads: 4
+warmup_iters: 10
+measure_iters: 30
+randomize_order: true
+verify_numerics: true
+seed: 42

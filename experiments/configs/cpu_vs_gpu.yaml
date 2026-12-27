@@ -1,0 +1,16 @@
+name: "Experiment E — CPU vs GPU Comparison"
+experiment_type: cpu_vs_gpu
+preset: cpu_vs_gpu
+hypothesis: "CPU BLAS and GPU CUDA/cuBLAS exhibit distinct dimension cliffs and batch-size latency crossovers once kernel time is separated from host-device transfers."
+devices: ["cpu", "cuda"]
+operations: ["matmul", "linear"]
+dimensions: [63, 64, 65, 127, 128, 129, 255, 256, 257, 497, 511, 512, 513, 1023, 1024, 1025]
+batch_sizes: [1, 16, 64, 128]
+precisions: ["fp32"]
+contiguous_modes: [true]
+num_threads: 4
+warmup_iters: 10
+measure_iters: 30
+randomize_order: true
+verify_numerics: true
+seed: 42

@@ -1,0 +1,16 @@
+name: "Experiment B — Smaller Does Not Always Mean Faster"
+experiment_type: inversion
+preset: inversions
+hypothesis: "Strict decreases in parameter count and FLOPs do not guarantee lower inference latency near hardware tile boundaries."
+devices: ["cpu"]
+operations: ["linear", "matmul"]
+dimensions: [63, 64, 65, 127, 128, 129, 255, 256, 257, 480, 496, 497, 504, 511, 512, 513, 767, 768, 769, 1023, 1024, 1025]
+batch_sizes: [1, 8, 32, 64]
+precisions: ["fp32"]
+contiguous_modes: [true]
+num_threads: 4
+warmup_iters: 12
+measure_iters: 40
+randomize_order: true
+verify_numerics: true
+seed: 42

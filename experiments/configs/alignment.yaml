@@ -1,0 +1,16 @@
+name: "Experiment A — Alignment Cliff"
+experiment_type: alignment
+preset: alignment
+hypothesis: "Aligned multiples of 16/32/64/128 may outperform strictly smaller adjacent unaligned dimensions due to SIMD lanes, cache-line packing, and BLAS kernel dispatch."
+devices: ["cpu"]
+operations: ["linear", "matmul"]
+dimensions: [63, 64, 65, 127, 128, 129, 255, 256, 257, 480, 496, 497, 504, 511, 512, 513, 520]
+batch_sizes: [1, 16, 64]
+precisions: ["fp32"]
+contiguous_modes: [true]
+num_threads: 4
+warmup_iters: 12
+measure_iters: 40
+randomize_order: true
+verify_numerics: true
+seed: 42
