@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use TensorFit in your research, please cite it using the metadata below."
+title: "TensorFit: Hardware-Aware Neural Network Optimization and Empirical Latency Prediction"
+type: software
+authors:
+  - name: "TensorFit Contributors"
+version: 0.1.0
+date-released: "2026-12-27"
+license: MIT
+repository-code: "https://github.com/your-org/tensorfit"
+keywords:
+  - machine learning systems
+  - neural network benchmarking
+  - latency prediction
+  - hardware-aware optimization
+  - tensor alignment
+  - reproducibility

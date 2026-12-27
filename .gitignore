@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Database & local runtime artifacts
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+results/artifacts/
+results/uploads/
+results/traces/
+!results/.gitkeep
+!results/figures/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Native builds
+native/cpp/build/
+native/cuda/build/
+*.so
+*.o
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
