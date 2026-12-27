@@ -2,18 +2,18 @@
 
 <h1>TensorFit</h1>
 
-<p><em>Why are smaller neural networks sometimes slower?</em></p>
+<p><em>Why can a bigger AI model sometimes run faster than a smaller one?</em></p>
 
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-867070?style=flat-square" /></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-D5B4B4?style=flat-square&labelColor=867070" />
   <img alt="PyTorch" src="https://img.shields.io/badge/pytorch-2.2%2B-E4D0D0?style=flat-square&labelColor=867070" />
-  <img alt="CPU & CUDA" src="https://img.shields.io/badge/hardware-CPU%20%7C%20CUDA-F5EBEB?style=flat-square&labelColor=867070" />
+  <img alt="CPU & GPU" src="https://img.shields.io/badge/runs%20on-CPU%20%7C%20NVIDIA%20GPU-F5EBEB?style=flat-square&labelColor=867070" />
 </p>
 
 <p>
-  A local workbench for measuring tensor alignment cliffs, profiling layer timings,<br />
-  fitting leak-free latency predictors, and comparing candidate architectures on your own hardware.
+  A simple tool for timing neural networks on your own computer,<br />
+  spotting surprising slowdowns, and picking layer sizes that actually run faster.
 </p>
 
 <br />
@@ -24,108 +24,138 @@
 
 <br />
 
-## What it does
+## The idea, in plain English
 
-Parameter counts and FLOPs rarely tell the full story about inference speed. Vector lane widths, cache lines, strides, batch sizes, and BLAS/cuBLAS dispatch heuristics can make a strictly larger layer finish faster than a smaller neighbor.
+Most people assume that making an AI model smaller automatically makes it faster. In real life, computer chips do not always work that way.
 
-TensorFit runs isolated, randomized sweeps with warm-up iterations, stores every raw timing sample in SQLite (or PostgreSQL), computes bootstrap 95% confidence intervals, and surfaces those measurements in both a CLI and a web interface.
+Think of moving boxes with a truck that holds **8 boxes at a time**:
+- **512 boxes** fill **64 trucks** evenly.
+- **497 boxes** leave the last truck awkward and half-empty, forcing extra cleanup steps.
+
+Inside a laptop or graphics card, math works in fixed-size chunks just like that truck. Because of how memory and chip instructions are packed, a layer with **512 neurons** can sometimes finish much faster than a slightly smaller layer with **497 neurons** — even though it has *more* math to do.
+
+**TensorFit** tests this directly on your own computer. It runs timed experiments over and over, checks that the answers are still mathematically correct, saves every run in a local database, and shows clear charts so you can see what is actually fast on *your* hardware instead of guessing.
 
 ---
 
-## Screenshots
+## A quick tour
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/screenshots/alignment.png" alt="Alignment Explorer" width="100%" />
-      <p align="center"><sub><strong>Alignment Explorer</strong> — measured latency curves and batch × dimension heatmap</sub></p>
+      <p align="center"><sub><strong>Alignment Explorer</strong> — see jagged speed jumps across different layer sizes and batch sizes.</sub></p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/predictor.png" alt="Prediction Lab" width="100%" />
-      <p align="center"><sub><strong>Prediction Lab</strong> — grouped splits, parity plot, and residuals</sub></p>
+      <p align="center"><sub><strong>Prediction Lab</strong> — check how closely a trained model guesses real run times.</sub></p>
     </td>
   </tr>
 </table>
 
+What each tab in the app lets you do:
+
+- **Overview** — your computer's chip specs, past test counts, and the biggest surprises found so far.
+- **Benchmark Lab** — pick layer sizes, click run, watch live progress, and cancel anytime.
+- **Alignment Explorer** — compare a layer size (like `497`) against its round neighbors (`480`, `496`, `512`, `520`) on your actual machine.
+- **Model Analyzer** — inspect built-in models (or upload a safe `.onnx` model file) to see which layers take the most time.
+- **Optimizer** — search for slightly adjusted layer sizes that run faster without blowing up model size.
+- **Prediction Lab** — train a simple estimator to predict how fast a layer will run before timing it.
+- **Workspace** — jot down notes, compare PyTorch against ONNX Runtime and a native C++ baseline, and export CSV/JSON/Markdown reports.
+- **System** — check your exact CPU, graphics card, memory, and installed library versions.
+
 ---
 
-## Findings from this machine
+## What we actually found on a laptop
 
-Measured on **13th Gen Intel Core i5-13420H** (8C/12T, MKL/oneDNN) and **NVIDIA GeForce RTX 4050 Laptop GPU** (6 GiB, CUDA 13.2, cuDNN 9.28) with PyTorch `2.16.0+cu132`. Raw CSVs live in [`results/`](results/).
+These numbers were recorded on a laptop with a **13th Gen Intel Core i5-13420H** (normal processor, CPU) and an **NVIDIA GeForce RTX 4050 Laptop GPU** (graphics card). All raw measurements are saved in [`results/`](results/).
 
-### Performance inversions (`inversions` preset, 176 configs per device)
+### Bigger was genuinely faster
 
-| Device | Observed inversions | CI-separated (95%) | Largest example (`linear`) | Params Δ | Speedup |
-|---|---:|---:|---|---:|---:|
-| CPU (4 threads, FP32) | 160 | 122 | `B=64`: 1023 (`3.1433 ms`) → 1024 (`0.4017 ms`) | +0.2% | **7.825×** |
-| CPU (4 threads, FP32) | — | — | `B=8`: 497 (`0.1324 ms`) → 512 (`0.0274 ms`) | +6.1% | **4.835×** |
-| RTX 4050 CUDA (FP32) | 358 | 276 | `B=8`: 504 (`0.1850 ms`) → 512 (`0.0267 ms`) | +3.2% | **6.938×** |
-| RTX 4050 CUDA (FP32) | — | — | `B=64`: 768 (`0.2295 ms`) → 769 (`0.0408 ms`) | +0.3% | **5.623×** |
+Out of 176 tests on each chip, we found dozens of clear cases where a slightly **larger** layer finished dramatically faster than a smaller one — even after repeating each test to rule out flukes (95% confidence ranges did not overlap).
 
-Divisibility alone is not a universal rule — `769` beat `768` on both devices at larger batches, which is why TensorFit benchmarks nearby candidates directly rather than guessing from alignment rules.
+| Chip | Surprise cases found | Example (`smaller` → `larger`) | Extra size | How much faster |
+|---|---:|---|---:|---:|
+| Intel i5 CPU | 160 (122 clear) | 1023 (`3.14 ms`) → 1024 (`0.40 ms`) | +0.2% | **7.8× faster** |
+| Intel i5 CPU | — | 497 (`0.13 ms`) → 512 (`0.027 ms`) | +6.1% | **4.8× faster** |
+| RTX 4050 GPU | 358 (276 clear) | 504 (`0.185 ms`) → 512 (`0.027 ms`) | +3.2% | **6.9× faster** |
+| RTX 4050 GPU | — | 768 (`0.230 ms`) → 769 (`0.041 ms`) | +0.3% | **5.6× faster** |
+
+*(1 ms = one thousandth of a second.)*
+
+Notice that last row: **`769` beat `768`**! That is a great reminder that "just pick a round number" is not always enough — chips have quirks you only catch by actually timing them.
 
 <table>
   <tr>
     <td width="52%" valign="top">
-      <img src="results/figures/cpu/latency_vs_dimension.png" alt="CPU latency vs dimension" width="100%" />
-      <p align="center"><sub>CPU `linear` latency with 95% bootstrap CIs</sub></p>
+      <img src="results/figures/cpu/latency_vs_dimension.png" alt="CPU latency vs layer size" width="100%" />
+      <p align="center"><sub>Sharp spikes and drops on the laptop CPU as layer size grows (error bars show variation across repeats).</sub></p>
     </td>
     <td width="48%" valign="top">
-      <img src="results/figures/cuda/batch_dim_heatmap.png" alt="CUDA batch dimension heatmap" width="100%" />
-      <p align="center"><sub>RTX 4050 log₁₀ latency across batch sizes and widths</sub></p>
+      <img src="results/figures/cuda/batch_dim_heatmap.png" alt="GPU heatmap" width="100%" />
+      <p align="center"><sub>On the RTX 4050 GPU, lighter tiles ran faster and darker tiles ran slower. Notice how the best size changes with batch size (how many items are processed together).</sub></p>
     </td>
   </tr>
 </table>
 
-### Latency predictor (`hist_gradient_boosting`, 352 combined rows)
+### Can a helper model predict run time?
 
-| Split | MAE (ms) | MdAPE | R² | Spearman ρ |
-|---|---:|---:|---:|---:|
-| `grouped_random` | 1.7816 | 40.1% | 0.897 | 0.864 |
-| `unseen_dimensions` | 8.8763 | 35.0% | 0.642 | 0.947 |
-| `unseen_family` | 0.1132 | 70.6% | 0.366 | 0.362 |
-| `cross_hardware` (CPU → GPU) | 15.9452 | 195.5% | −123.105 | 0.811 |
+We trained a machine learning estimator on **352 real timed runs** (mixing CPU and GPU tests) and tested how well it guessed run times it had never seen before:
 
-Rank order transferred from CPU to GPU (ρ = 0.811), while absolute scale broke completely without target-device calibration.
+- **Similar tests on the same hardware:** pretty accurate — tracks real times closely (`R² = 0.90`, where `1.0` is perfect).
+- **Brand-new layer sizes:** still good at ranking what is faster vs. slower, though exact milliseconds drift a bit (`R² = 0.64`).
+- **Brand-new layer types:** noticeably harder (`R² = 0.37`).
+- **Trained on CPU, tested on GPU:** it still roughly knew *which* layers were heavier, **but got the actual speed completely wrong** (`R² < 0`). You still need measurements from the real chip you plan to run on.
 
-### Other baselines
+### Two quick speed checks
 
-- **Runtime comparison (CPU MLP, `B=16`):** ONNX Runtime `0.1261 ms` vs. PyTorch eager `0.2384 ms` (**1.89×** faster after `90.4 ms` export/init; max abs error `9.31e-08`).
-- **Native C++ matmul (`256×256×256`, `-O3 -march=native`):** `naive_ijk` `10.19 ms` (`3.29 GFLOPS`) → `ikj` `1.14 ms` (`29.54 GFLOPS`) → `blocked_openmp` `0.79 ms` (`42.51 GFLOPS`); Arch Netlib `cblas_sgemm` `6.42 ms` (`5.23 GFLOPS`).
+- **PyTorch vs. ONNX Runtime:** Running the same small network on the CPU took `0.24 ms` in standard PyTorch and **`0.13 ms`** in ONNX Runtime (almost **2× faster**, after a one-time `90 ms` setup step).
+- **Writing C++ from scratch:** Multiplying two `256 × 256` grids took `10.19 ms` the naive way, `1.14 ms` just by reordering the loops so memory reads stay close together, and **`0.79 ms`** when split across all CPU threads.
 
 ---
 
-## Quick start
+## Try it yourself
 
-### Install
+Works on normal laptops with just a CPU — a graphics card is optional and detected automatically.
+
+### 1. Install
 
 ```bash
 uv venv --python 3.12 .venv
 
-# CPU-only
+# Laptop / CPU only
 uv pip install --python .venv/bin/python --extra-index-url https://download.pytorch.org/whl/cpu -e ".[api,dev]"
 
-# Or with CUDA support
+# Or if you have an NVIDIA GPU
 uv pip install --python .venv/bin/python -e ".[api,dev]"
 ```
 
-### Run the web app
+### 2. Open the dashboard
+
+Run these two commands in separate terminals:
 
 ```bash
-# Backend + isolated benchmark worker
+# Terminal 1: starts the backend and benchmark runner
 .venv/bin/uvicorn backend.app.main:app --reload --port 8000
 
-# Frontend (second terminal)
+# Terminal 2: starts the web interface
 cd frontend && npm install && npm run dev
 ```
 
-Or with Docker:
+Then open `http://localhost:5173` in your browser. (Or run `docker compose up --build` if you prefer Docker.)
+
+### 3. Or use the terminal directly (no browser needed)
 
 ```bash
-docker compose up --build
+tensorfit hardware                              # show your CPU, GPU, and memory
+tensorfit benchmark --device cpu --preset quick # run a short timing test
+tensorfit align --dim 497 --batch-size 16       # compare 497 with nearby sizes
+tensorfit analyze --model resnet18              # list layers of a well-known model
+tensorfit optimize --model mlp                  # look for faster layer widths
+tensorfit export --experiment-id 2 --format csv # save your numbers to a spreadsheet
 ```
 
-### Optional C++ benchmark
+Want to test the optional C++ speed comparison too?
 
 ```bash
 make build-cpp
@@ -134,54 +164,30 @@ make build-cpp
 
 ---
 
-## CLI
-
-```bash
-tensorfit hardware
-tensorfit benchmark --device cpu --preset alignment
-tensorfit benchmark --device cuda --preset inversions
-tensorfit analyze --model resnet18
-tensorfit profile --model mobilenet_v3_small --device cpu
-tensorfit align --dim 497 --batch-size 16 --device cpu
-tensorfit optimize --model mlp --objective latency
-tensorfit predictor train --algorithm hist_gradient_boosting
-tensorfit runtimes --model mlp --device cpu
-tensorfit pruning --dataset fashion_mnist --epochs 3
-tensorfit export --experiment-id 2 --format csv --out results/exp2.csv
-```
-
-Reproduce the static PNG/SVG plots from any exported CSV:
-
-```bash
-python experiments/scripts/generate_figures.py --input results/exp2_cpu_inversions.csv --out-dir results/figures/cpu
-```
-
----
-
-## Layout
+## How the project is organized
 
 ```text
-tensorfit/      Scientific library & standalone CLI (no web deps)
-backend/        FastAPI gateway, WebSocket stream, isolated worker subprocess
-frontend/       React + TypeScript + Vite + Recharts UI
-native/         Optional C++ (OpenMP/CBLAS) and CUDA reference kernels
-experiments/    YAML experiment presets and figure reproduction scripts
-research/       Methodology, hypotheses, verified references, paper outline
-results/        Exported CSVs, generated figures, local DB (gitignored)
-docs/           Architecture notes and screenshots
+tensorfit/      The core engine: timing, stats, model checks, predictor, CLI
+backend/        Web API that runs benchmarks in a separate background worker
+frontend/       The interactive web dashboard
+native/         Optional C++ and CUDA matrix-multiply comparisons
+experiments/    Ready-to-run test configs and chart-making scripts
+research/       Detailed methods, hypotheses, papers cited, and paper outline
+results/        Saved CSV spreadsheets and generated charts
+docs/           Architecture notes and app screenshots
 ```
 
 ---
 
-## Notes & limitations
+## Good to know
 
-- Results reflect the active machine and can shift with CPU/GPU clock scaling, background OS load, and thermal state.
-- `native/cuda/matmul_cuda.cu` is included but uncompiled on hosts without `nvcc` / CUDA Toolkit.
-- Power/energy consumption is not measured.
-- Structurally reshaped models require retraining before any accuracy claims apply.
-- Only `.onnx` uploads are accepted (no pickle deserialization or arbitrary code execution).
+- **Every laptop is a bit different.** Heat, battery-saver mode, and other open apps can nudge timings around, so repeating tests helps.
+- **No battery/wattage claims.** TensorFit times speed, not electricity usage.
+- **Changing a model's size means retraining it.** If you swap a `497`-neuron layer for `512` neurons, a pretrained model has to be retrained or fine-tuned before you can trust its accuracy again.
+- **Safe file uploads.** The analyzer only accepts `.onnx` model files — it will refuse risky Python pickle files.
+- **Optional GPU code.** The sample CUDA source file (`native/cuda/matmul_cuda.cu`) is included for reference, but requires installing NVIDIA's `nvcc` compiler to build.
 
-See [`research/methodology.md`](research/methodology.md), [`research/limitations.md`](research/limitations.md), and [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for details.
+For the full technical write-up, see [`research/methodology.md`](research/methodology.md), [`research/limitations.md`](research/limitations.md), and [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 ## License
 
