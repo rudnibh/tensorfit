@@ -55,9 +55,9 @@ describe('TensorFit Frontend', () => {
 
   it('renders navigation and honest empty state on Overview', async () => {
     render(<App />)
-    expect(screen.getByText('TensorFit')).toBeInTheDocument()
+    expect(screen.getAllByText('TensorFit').length).toBeGreaterThanOrEqual(1)
     expect(await screen.findByText('No experiments recorded yet')).toBeInTheDocument()
     expect(screen.getByText('Benchmark Lab')).toBeInTheDocument()
-    expect(screen.getByText('Alignment Explorer')).toBeInTheDocument()
+    expect(screen.getAllByText('Alignment Explorer').length).toBeGreaterThanOrEqual(1)
   })
 })
