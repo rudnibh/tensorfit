@@ -73,6 +73,9 @@ export function PredictorLabPage() {
   const evaluations = (evalData?.evaluations as Record<string, Record<string, unknown>>) || {}
   const activeEval = evaluations[splitTab]
   const scatter = ((activeEval?.residuals_json as Record<string, unknown>)?.points as Array<Record<string, unknown>>) || []
+  const maxAxisMs = scatter.length
+    ? Math.max(...scatter.map((p) => Math.max(Number(p.actual_ms || 0), Number(p.predicted_ms || 0))))
+    : 1
   const importance = Object.entries((activeEval?.feature_importance as Record<string, number>) || {})
     .slice(0, 12)
     .map(([name, val]) => ({ name, importance: val }))
@@ -114,13 +117,22 @@ export function PredictorLabPage() {
           </div>
 
           <div className="flex flex-wrap items-end gap-2 border-l border-[var(--border)] pl-4">
-            <select className="tf-input text-xs" value={pOp} onChange={(e) => setPOp(e.target.value)}>
-              <option value="linear">linear</option>
-              <option value="matmul">matmul</option>
-              <option value="conv2d">conv2d</option>
-            </select>
-            <input type="number" className="tf-input w-20 font-mono text-xs" value={pBatch} onChange={(e) => setPBatch(Number(e.target.value))} title="Batch" />
-            <input type="number" className="tf-input w-20 font-mono text-xs" value={pDim} onChange={(e) => setPDim(Number(e.target.value))} title="Dim N=K" />
+            <label className="text-[11px] text-[var(--text-muted)]">
+              <span className="mb-1 block">Op</span>
+              <select className="tf-input text-xs" value={pOp} onChange={(e) => setPOp(e.target.value)}>
+                <option value="linear">linear</option>
+                <option value="matmul">matmul</option>
+                <option value="conv2d">conv2d</option>
+              </select>
+            </label>
+            <label className="text-[11px] text-[var(--text-muted)]">
+              <span className="mb-1 block">Batch</span>
+              <input type="number" className="tf-input w-18 font-mono text-xs" value={pBatch} onChange={(e) => setPBatch(Number(e.target.value))} />
+            </label>
+            <label className="text-[11px] text-[var(--text-muted)]">
+              <span className="mb-1 block">Dim</span>
+              <input type="number" className="tf-input w-20 font-mono text-xs" value={pDim} onChange={(e) => setPDim(Number(e.target.value))} />
+            </label>
             <Button variant="navy" onClick={handlePredict}>Predict</Button>
             {predOut && (
               <Badge tone="rose" className="py-1.5 px-3 font-mono">
@@ -167,26 +179,27 @@ export function PredictorLabPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <ChartCard title="Predicted vs. Actual Latency (ms)" subtitle={String(activeEval.notes || '')} filename={`pred_vs_actual_${splitTab}`}>
-                  <ResponsiveContainer width="100%" height={280}>
-                    <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
+                <ChartCard title="Predicted vs. Actual Latency" subtitle="Dashed diagonal marks exact agreement (y = x)." filename={`pred_vs_actual_${splitTab}`}>
+                  <ResponsiveContainer width="100%" height={290}>
+                    <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 20 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                      <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <YAxis type="number" dataKey="predicted_ms" name="Predicted (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                      <XAxis type="number" dataKey="actual_ms" domain={[0, Math.ceil(maxAxisMs)]} name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" label={{ value: 'Actual (ms)', position: 'insideBottom', offset: -12, fontSize: 11, fill: 'var(--text-muted)' }} />
+                      <YAxis type="number" dataKey="predicted_ms" domain={[0, Math.ceil(maxAxisMs)]} name="Predicted (ms)" fontSize={11} stroke="var(--text-muted)" label={{ value: 'Predicted (ms)', angle: -90, position: 'insideLeft', fontSize: 11, fill: 'var(--text-muted)' }} />
+                      <ReferenceLine segment={[{ x: 0, y: 0 }, { x: Math.ceil(maxAxisMs), y: Math.ceil(maxAxisMs) }]} stroke="#867070" strokeDasharray="4 4" />
+                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)', borderRadius: 10, fontSize: 12 }} />
                       <Scatter data={scatter} fill="#867070" name="Configs" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 </ChartCard>
 
-                <ChartCard title="Prediction Residuals (Pred − Actual ms)" subtitle="Values near zero indicate unbiased latency estimation." filename={`residuals_${splitTab}`}>
-                  <ResponsiveContainer width="100%" height={280}>
-                    <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
+                <ChartCard title="Prediction Residuals" subtitle="Predicted minus actual latency (ms); zero is unbiased." filename={`residuals_${splitTab}`}>
+                  <ResponsiveContainer width="100%" height={290}>
+                    <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 20 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                      <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <YAxis type="number" dataKey="residual_ms" name="Residual (ms)" fontSize={11} stroke="var(--text-muted)" />
+                      <XAxis type="number" dataKey="actual_ms" domain={[0, Math.ceil(maxAxisMs)]} name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" label={{ value: 'Actual (ms)', position: 'insideBottom', offset: -12, fontSize: 11, fill: 'var(--text-muted)' }} />
+                      <YAxis type="number" dataKey="residual_ms" name="Residual (ms)" fontSize={11} stroke="var(--text-muted)" label={{ value: 'Pred − Actual (ms)', angle: -90, position: 'insideLeft', fontSize: 11, fill: 'var(--text-muted)' }} />
                       <ReferenceLine y={0} stroke="#867070" strokeDasharray="4 4" />
-                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)', borderRadius: 10, fontSize: 12 }} />
                       <Scatter data={scatter} fill="#D5B4B4" name="Residual" />
                     </ScatterChart>
                   </ResponsiveContainer>

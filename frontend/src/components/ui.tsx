@@ -162,7 +162,7 @@ export function StatCard({
 }) {
   return (
     <div className="tf-card p-5 flex flex-col justify-between gap-2.5">
-      <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
+      <div className="text-[11.5px] font-medium tracking-[0.01em] text-[var(--text-muted)]">
         {label}
       </div>
       <div className="font-mono text-2xl sm:text-[1.75rem] font-medium tracking-tight text-[var(--heading)] tabular-nums">

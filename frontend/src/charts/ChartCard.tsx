@@ -86,7 +86,7 @@ export function ChartCard({
           </button>
         </div>
       </div>
-      <div ref={bodyRef} className="w-full min-h-[260px]">
+      <div ref={bodyRef} className="mt-auto w-full min-h-[260px]">
         {children}
       </div>
     </Card>
