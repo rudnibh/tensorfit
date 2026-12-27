@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F7F8FC;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F3FA;
+  --border: #E5E7EF;
+  --text: #20243A;
+  --text-muted: #667085;
+
+  --lavender: #A78BFA;
+  --lavender-soft: #EDE9FE;
+  --lavender-ink: #5B21B6;
+
+  --blue: #93C5FD;
+  --blue-soft: #EFF6FF;
+  --blue-ink: #1D4ED8;
+
+  --mint: #A7F3D0;
+  --mint-soft: #ECFDF5;
+  --mint-ink: #047857;
+
+  --peach: #FED7AA;
+  --peach-soft: #FFF7ED;
+  --peach-ink: #C2410C;
+
+  --rose: #FBCFE8;
+  --rose-soft: #FDF2F8;
+  --rose-ink: #BE185D;
+}
+
+.dark {
+  --bg: #121420;
+  --surface: #1A1D2E;
+  --surface-subtle: #23273D;
+  --border: #2C314B;
+  --text: #F0F2FA;
+  --text-muted: #9BA3BF;
+
+  --lavender: #9F85F7;
+  --lavender-soft: #2A2444;
+  --lavender-ink: #C4B5FD;
+
+  --blue: #7CB4FA;
+  --blue-soft: #1E2A45;
+  --blue-ink: #93C5FD;
+
+  --mint: #6EE7B7;
+  --mint-soft: #17322A;
+  --mint-ink: #86EFAC;
+
+  --peach: #FDBA74;
+  --peach-soft: #35271B;
+  --peach-ink: #FDBA74;
+
+  --rose: #F9A8D4;
+  --rose-soft: #362030;
+  --rose-ink: #F9A8D4;
+}
+
+html, body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.tf-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.tf-input {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tf-input:focus {
+  border-color: var(--lavender);
+  box-shadow: 0 0 0 3px var(--lavender-soft);
+}
