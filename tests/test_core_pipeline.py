@@ -63,6 +63,29 @@ def test_benchmark_non_contiguous_cpu():
     assert out.numerical_verified is True
 
 
+@pytest.mark.parametrize("op", ["linear", "conv2d", "attention"])
+def test_benchmark_ops_cuda_if_available(op: str):
+    import torch
+
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA not available on this host")
+    spec = BenchmarkSpec(
+        operation=op,
+        device="cuda",
+        precision="fp32",
+        batch_size=2,
+        m=16 if op == "attention" else 1,
+        n=32,
+        k=32,
+        contiguous=True,
+        warmup_iters=2,
+        measure_iters=5,
+    )
+    out = run_single_benchmark(spec, seed=42, verify_numerics=True)
+    assert out.status == "completed", out.skip_reason
+    assert out.numerical_verified is True
+
+
 def test_benchmark_experiment_persistence_temp_db(tmp_path: Path):
     db_url = f"sqlite:///{tmp_path / 'test.db'}"
     cfg = {

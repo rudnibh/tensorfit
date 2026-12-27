@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import gc
 import json
 import os
@@ -282,7 +283,7 @@ def _build_workload(spec: BenchmarkSpec, torch_mod: Any, seed: int) -> tuple[Cal
             )
             x = x_cpu
         else:
-            mod = layer_fp32.to(device=device, dtype=dtype)
+            mod = copy.deepcopy(layer_fp32).to(device=device, dtype=dtype)
             x = _to_device(x_cpu)
         if not spec.contiguous:
             x = _make_non_contiguous(x)
@@ -308,7 +309,7 @@ def _build_workload(spec: BenchmarkSpec, torch_mod: Any, seed: int) -> tuple[Cal
         c_out = int(spec.extra_params.get("out_channels", n))
         x_cpu = torch_mod.randn(b, c_in, h, w_sz, dtype=torch_mod.float32) * 0.1
         conv_fp32 = torch_mod.nn.Conv2d(c_in, c_out, kernel_size=kh, padding=kh // 2).eval()
-        conv = conv_fp32.to(device=device, dtype=dtype)
+        conv = copy.deepcopy(conv_fp32).to(device=device, dtype=dtype)
         x = _to_device(x_cpu)
         if not spec.contiguous:
             x = _make_non_contiguous(x)
@@ -330,8 +331,8 @@ def _build_workload(spec: BenchmarkSpec, torch_mod: Any, seed: int) -> tuple[Cal
     x_cpu = torch_mod.randn(b, seq, d, dtype=torch_mod.float32) * 0.1
     qkv_fp32 = torch_mod.nn.Linear(d, 3 * d).eval()
     out_fp32 = torch_mod.nn.Linear(d, d).eval()
-    qkv = qkv_fp32.to(device=device, dtype=dtype)
-    out_proj = out_fp32.to(device=device, dtype=dtype)
+    qkv = copy.deepcopy(qkv_fp32).to(device=device, dtype=dtype)
+    out_proj = copy.deepcopy(out_fp32).to(device=device, dtype=dtype)
     x = _to_device(x_cpu)
     if not spec.contiguous:
         x = _make_non_contiguous(x)
