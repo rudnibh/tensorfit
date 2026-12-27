@@ -77,44 +77,44 @@ export function ResearchWorkspacePage() {
     <div>
       <PageHeader
         title="Research Workspace"
-        subtitle="Track hypotheses, run Runtime (Exp I) & native C++ comparisons, and export reproducible manifests."
+        subtitle="Track hypotheses, run Runtime (Exp I) and native C++ comparisons, and export reproducible manifests."
       />
 
       {error && <ErrorBanner message={error} />}
 
-      <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Experiment I — Runtime Comparison</h2>
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card interactive>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[var(--heading)]">Experiment I — Runtime Comparison</h2>
             <Button variant="secondary" onClick={runRuntimeCompare} disabled={busy === 'runtime'}>
-              <Play className="h-3.5 w-3.5" /> {busy === 'runtime' ? 'Running...' : 'Compare Runtimes'}
+              <Play className="h-3.5 w-3.5" /> {busy === 'runtime' ? 'Running...' : 'Compare'}
             </Button>
           </div>
-          <p className="mb-3 text-xs text-[var(--text-muted)]">
+          <p className="mb-4 text-xs text-[var(--text-muted)]">
             Compares PyTorch eager, <code className="font-mono">torch.compile</code>, and ONNX Runtime, separating compile/init overhead from steady-state latency.
           </p>
           {runtimeRes && (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                  <th className="py-1.5 pr-2 font-medium">Backend</th>
-                  <th className="py-1.5 pr-2 font-medium">Init/Compile</th>
-                  <th className="py-1.5 pr-2 font-medium">Steady Median</th>
-                  <th className="py-1.5 font-medium">Status</th>
+                <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2 pr-2 font-semibold">Backend</th>
+                  <th className="py-2 pr-2 font-semibold">Init/Compile</th>
+                  <th className="py-2 pr-2 font-semibold">Steady Median</th>
+                  <th className="py-2 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {((runtimeRes.runtimes as Array<Record<string, unknown>>) || []).map((r) => (
-                  <tr key={String(r.backend)} className="border-b border-[var(--border)]/50 last:border-0">
-                    <td className="py-2 pr-2 font-mono">{String(r.backend)}</td>
-                    <td className="py-2 pr-2 font-mono">
+                  <tr key={String(r.backend)} className="border-b border-[var(--border)]/60 last:border-0">
+                    <td className="py-2.5 pr-2 font-mono">{String(r.backend)}</td>
+                    <td className="py-2.5 pr-2 font-mono">
                       {r.init_or_compile_ms != null ? `${Number(r.init_or_compile_ms).toFixed(1)} ms` : '—'}
                     </td>
-                    <td className="py-2 pr-2 font-mono">
+                    <td className="py-2.5 pr-2 font-mono font-semibold text-[var(--heading)]">
                       {r.summary ? `${Number((r.summary as Record<string, unknown>).median_ms).toFixed(4)} ms` : '—'}
                     </td>
-                    <td className="py-2">
-                      <Badge tone={r.status === 'completed' ? 'mint' : 'peach'}>{String(r.status)}</Badge>
+                    <td className="py-2.5">
+                      <Badge tone={r.status === 'completed' ? 'navy' : 'plum'}>{String(r.status)}</Badge>
                     </td>
                   </tr>
                 ))}
@@ -123,35 +123,35 @@ export function ResearchWorkspacePage() {
           )}
         </Card>
 
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Cpu className="h-4 w-4 text-[var(--blue-ink)]" /> Native C++ MatMul Bench
+        <Card interactive>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
+              <Cpu className="h-4 w-4 text-[#52366F] dark:text-[#C23E73]" /> Native C++ MatMul Bench
             </h2>
-            <Button variant="secondary" onClick={runNativeCpp} disabled={busy === 'native'}>
+            <Button variant="navy" onClick={runNativeCpp} disabled={busy === 'native'}>
               <Play className="h-3.5 w-3.5" /> {busy === 'native' ? 'Running...' : 'Run 256×256'}
             </Button>
           </div>
-          <p className="mb-3 text-xs text-[var(--text-muted)]">
+          <p className="mb-4 text-xs text-[var(--text-muted)]">
             Compares naive ijk, cache-friendly ikj, tiled blocked, OpenMP, and CBLAS SGEMM compiled with <code className="font-mono">-O3 -march=native</code>.
           </p>
           {nativeRes && (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                  <th className="py-1.5 pr-2 font-medium">Kernel</th>
-                  <th className="py-1.5 pr-2 font-medium">Median (ms)</th>
-                  <th className="py-1.5 pr-2 font-medium">GFLOPS</th>
-                  <th className="py-1.5 font-medium">Max Err</th>
+                <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2 pr-2 font-semibold">Kernel</th>
+                  <th className="py-2 pr-2 font-semibold">Median (ms)</th>
+                  <th className="py-2 pr-2 font-semibold">GFLOPS</th>
+                  <th className="py-2 font-semibold">Max Err</th>
                 </tr>
               </thead>
               <tbody>
                 {((nativeRes.results as Array<Record<string, unknown>>) || []).map((r) => (
-                  <tr key={String(r.impl)} className="border-b border-[var(--border)]/50 last:border-0">
-                    <td className="py-2 pr-2 font-mono">{String(r.impl)}</td>
-                    <td className="py-2 pr-2 font-mono">{Number(r.median_ms).toFixed(4)}</td>
-                    <td className="py-2 pr-2 font-mono">{Number(r.effective_gflops).toFixed(2)}</td>
-                    <td className="py-2 font-mono">{Number(r.max_abs_err).toExponential(1)}</td>
+                  <tr key={String(r.impl)} className="border-b border-[var(--border)]/60 last:border-0">
+                    <td className="py-2.5 pr-2 font-mono">{String(r.impl)}</td>
+                    <td className="py-2.5 pr-2 font-mono font-semibold text-[var(--heading)]">{Number(r.median_ms).toFixed(4)}</td>
+                    <td className="py-2.5 pr-2 font-mono text-[#C23E73]">{Number(r.effective_gflops).toFixed(2)}</td>
+                    <td className="py-2.5 font-mono">{Number(r.max_abs_err).toExponential(1)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -162,39 +162,41 @@ export function ResearchWorkspacePage() {
 
       {/* Exports Table */}
       <Card className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold">Experiments & Reproducible Exports</h2>
+        <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Experiments & Reproducible Exports</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                <th className="py-2 pr-3 font-medium">ID</th>
-                <th className="py-2 pr-3 font-medium">Name</th>
-                <th className="py-2 pr-3 font-medium">Hash / Seed</th>
-                <th className="py-2 pr-3 font-medium">Status</th>
-                <th className="py-2 font-medium">Export</th>
+              <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                <th className="py-2.5 pr-3 font-semibold">ID</th>
+                <th className="py-2.5 pr-3 font-semibold">Name</th>
+                <th className="py-2.5 pr-3 font-semibold">Config Hash</th>
+                <th className="py-2.5 pr-3 font-semibold">Status</th>
+                <th className="py-2.5 font-semibold">Export</th>
               </tr>
             </thead>
             <tbody>
               {experiments.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-[var(--text-muted)]">
+                  <td colSpan={5} className="py-8 text-center text-[var(--text-muted)]">
                     No experiments saved yet.
                   </td>
                 </tr>
               )}
               {experiments.map((e) => (
-                <tr key={e.id} className="border-b border-[var(--border)]/50 last:border-0">
-                  <td className="py-2.5 pr-3 font-mono">#{e.id}</td>
-                  <td className="py-2.5 pr-3 font-medium">{e.name}</td>
-                  <td className="py-2.5 pr-3 font-mono text-[var(--text-muted)]">{(e as unknown as Record<string, unknown>).config_hash as string || '—'}</td>
-                  <td className="py-2.5 pr-3"><Badge tone={e.status === 'completed' ? 'mint' : 'neutral'}>{e.status}</Badge></td>
-                  <td className="py-2.5">
-                    <div className="flex gap-1.5">
+                <tr key={e.id} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                  <td className="py-3 pr-3 font-mono text-[var(--text-muted)]">#{e.id}</td>
+                  <td className="py-3 pr-3 font-semibold text-[var(--heading)]">{e.name}</td>
+                  <td className="py-3 pr-3 font-mono text-[var(--text-muted)]">
+                    {((e as unknown as Record<string, unknown>).config_hash as string) || '—'}
+                  </td>
+                  <td className="py-3 pr-3"><Badge tone={e.status === 'completed' ? 'navy' : 'neutral'}>{e.status}</Badge></td>
+                  <td className="py-3">
+                    <div className="flex flex-wrap gap-1.5">
                       {(['csv', 'json', 'yaml', 'md'] as const).map((fmt) => (
                         <a
                           key={fmt}
                           href={api.exportUrl(e.id, fmt)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 text-[11px] font-medium hover:border-[var(--lavender)]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium transition hover:bg-[#52366F] hover:text-white hover:border-[#52366F]"
                         >
                           <Download className="h-3 w-3" /> {fmt.toUpperCase()}
                         </a>
@@ -209,14 +211,14 @@ export function ResearchWorkspacePage() {
       </Card>
 
       {/* Notes & Hypotheses */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <Plus className="h-4 w-4 text-[var(--lavender-ink)]" /> Log Research Note
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
+            <Plus className="h-4 w-4 text-[#C23E73]" /> Log Research Note
           </h2>
           <div className="space-y-3">
-            <input className="tf-input w-full" placeholder="Title (e.g., 512 outperforms 497 at B=16)" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <div className="grid grid-cols-2 gap-2">
+            <input className="tf-input w-full" placeholder="Title (e.g., 512 outperforms 497 at B=8)" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <select className="tf-input" value={noteExpId} onChange={(e) => setNoteExpId(e.target.value)}>
                 <option value="">Link experiment (optional)</option>
                 {experiments.map((e) => <option key={e.id} value={e.id}>#{e.id} {e.name}</option>)}
@@ -229,19 +231,19 @@ export function ResearchWorkspacePage() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <BookOpen className="h-4 w-4 text-[var(--mint-ink)]" /> Saved Notes ({notes.length})
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
+            <BookOpen className="h-4 w-4 text-[#52366F] dark:text-[#C23E73]" /> Saved Notes ({notes.length})
           </h2>
-          <div className="max-h-[300px] space-y-2.5 overflow-y-auto">
+          <div className="max-h-[320px] space-y-3 overflow-y-auto pr-1">
             {notes.length === 0 && <p className="text-xs text-[var(--text-muted)]">No research notes yet.</p>}
             {notes.map((n) => (
-              <div key={String(n.id)} className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/40 p-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">{String(n.title)}</span>
-                  {n.experiment_id != null && <Badge tone="lavender">Exp #{String(n.experiment_id)}</Badge>}
+              <div key={String(n.id)} className="rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[var(--heading)]">{String(n.title)}</span>
+                  {n.experiment_id != null && <Badge tone="purple">Exp #{String(n.experiment_id)}</Badge>}
                 </div>
-                {Boolean(n.hypothesis) && <div className="mt-1 text-[11px] text-[var(--lavender-ink)]">H: {String(n.hypothesis)}</div>}
-                <p className="mt-1 text-xs text-[var(--text-muted)] whitespace-pre-wrap">{String(n.content)}</p>
+                {Boolean(n.hypothesis) && <div className="mt-1 text-xs font-medium text-[#86396E] dark:text-[#C23E73]">H: {String(n.hypothesis)}</div>}
+                <p className="mt-1.5 text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">{String(n.content)}</p>
               </div>
             ))}
           </div>

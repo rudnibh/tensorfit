@@ -4,7 +4,7 @@ import { Layers, Play, Upload } from 'lucide-react'
 import { api } from '../services/api'
 import type { LayerProfileItem } from '../types'
 import { ChartCard } from '../charts/ChartCard'
-import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, formatBytes, formatNum } from '../components/ui'
+import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, StatCard, formatBytes, formatNum } from '../components/ui'
 
 export function ModelAnalyzerPage() {
   const [builtin, setBuiltin] = useState<Array<Record<string, unknown>>>([])
@@ -51,7 +51,7 @@ export function ModelAnalyzerPage() {
     }
   }
 
-  const layers = ((result?.layers as LayerProfileItem[]) || [])
+  const layers = (result?.layers as LayerProfileItem[]) || []
   const latencyChart = layers
     .filter((l) => (l.measured_latency_ms ?? 0) > 0)
     .slice(0, 18)
@@ -64,7 +64,7 @@ export function ModelAnalyzerPage() {
     <div>
       <PageHeader
         title="Model Analyzer & Profiler"
-        subtitle="Inspect shapes, strides, alignment candidates, analytical FLOPs, and PyTorch Profiler layer latencies."
+        subtitle="Inspect tensor shapes, strides, alignment candidates, analytical FLOPs, and PyTorch Profiler layer latencies."
       />
 
       {error && <ErrorBanner message={error} />}
@@ -72,8 +72,8 @@ export function ModelAnalyzerPage() {
       <Card className="mb-6">
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Architecture</span>
-            <select className="tf-input min-w-[200px]" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Architecture</span>
+            <select className="tf-input min-w-[220px]" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}>
               {builtin.map((m) => (
                 <option key={String(m.name)} value={String(m.name)}>
                   {String(m.display_name)}
@@ -83,16 +83,16 @@ export function ModelAnalyzerPage() {
           </label>
           {selectedModel === 'mlp' && (
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">MLP Hidden Dim</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">MLP Hidden Dim</span>
               <input type="number" className="tf-input w-28 font-mono" value={hiddenDim} onChange={(e) => setHiddenDim(Number(e.target.value))} />
             </label>
           )}
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Batch</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Batch</span>
             <input type="number" min={1} max={128} className="tf-input w-20 font-mono" value={batchSize} onChange={(e) => setBatchSize(Number(e.target.value))} />
           </label>
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Device</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Device</span>
             <select className="tf-input" value={device} onChange={(e) => setDevice(e.target.value)}>
               <option value="cpu">CPU</option>
               <option value="cuda">CUDA</option>
@@ -104,7 +104,7 @@ export function ModelAnalyzerPage() {
           <Button onClick={() => runAction('profile')} disabled={loading}>
             <Play className="h-4 w-4" /> Profile Layers
           </Button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-medium hover:border-[var(--lavender)]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--heading)] transition hover:border-[#86396E] active:scale-[0.97]">
             <Upload className="h-3.5 w-3.5" /> Safe .onnx Upload
             <input
               type="file"
@@ -124,31 +124,19 @@ export function ModelAnalyzerPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Card>
-              <div className="text-[11px] uppercase text-[var(--text-muted)]">Parameters (exact)</div>
-              <div className="mt-1 font-mono text-xl font-semibold">{formatNum(Number(result.total_params), 0)}</div>
-            </Card>
-            <Card>
-              <div className="text-[11px] uppercase text-[var(--text-muted)]">FLOPs (estimate)</div>
-              <div className="mt-1 font-mono text-xl font-semibold">{formatNum(Number(result.estimated_flops), 0)}</div>
-            </Card>
-            <Card>
-              <div className="text-[11px] uppercase text-[var(--text-muted)]">Est. Memory</div>
-              <div className="mt-1 font-mono text-xl font-semibold">{formatBytes(Number(result.estimated_memory_bytes))}</div>
-            </Card>
-            <Card>
-              <div className="text-[11px] uppercase text-[var(--text-muted)]">E2E Latency (measured)</div>
-              <div className="mt-1 font-mono text-xl font-semibold">
-                {result.measured_e2e_median_ms != null
-                  ? `${Number(result.measured_e2e_median_ms).toFixed(4)} ms`
-                  : 'Not profiled'}
-              </div>
-            </Card>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StatCard label="Parameters (exact)" value={formatNum(Number(result.total_params), 0)} tone="navy" />
+            <StatCard label="FLOPs (estimate)" value={formatNum(Number(result.estimated_flops), 0)} tone="purple" />
+            <StatCard label="Est. Memory" value={formatBytes(Number(result.estimated_memory_bytes))} tone="plum" />
+            <StatCard
+              label="E2E Latency"
+              value={result.measured_e2e_median_ms != null ? `${Number(result.measured_e2e_median_ms).toFixed(4)} ms` : 'Not profiled'}
+              tone="rose"
+            />
           </div>
 
           {typeof result.profiling_caveat === 'string' && (
-            <div className="rounded-xl border border-[var(--peach)] bg-[var(--peach-soft)] px-4 py-2.5 text-xs text-[var(--peach-ink)]">
+            <div className="rounded-2xl border border-[#86396E]/25 bg-[#86396E]/10 dark:bg-[#86396E]/22 px-4 py-3 text-xs text-[#52366F] dark:text-white leading-relaxed">
               {result.profiling_caveat}
             </div>
           )}
@@ -159,51 +147,57 @@ export function ModelAnalyzerPage() {
               subtitle="Per-layer forward-hook medians (ms). Hook overhead is non-zero and non-additive with fused kernels."
               filename={`layer_profile_${selectedModel}`}
             >
-              <ResponsiveContainer width="100%" height={280}>
+              <ResponsiveContainer width="100%" height={290}>
                 <BarChart data={latencyChart} margin={{ top: 10, right: 20, left: 10, bottom: 45 }}>
+                  <defs>
+                    <linearGradient id="tfLayerGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#C23E73" />
+                      <stop offset="100%" stopColor="#52366F" />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} fontSize={10} stroke="var(--text-muted)" />
                   <YAxis fontSize={11} stroke="var(--text-muted)" />
-                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
-                  <Bar dataKey="ms" name="Median ms" fill="#6D4AFF" radius={[6, 6, 0, 0]} />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                  <Bar dataKey="ms" name="Median ms" fill="url(#tfLayerGrad)" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
           )}
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold">Layer Table ({layers.length})</h2>
-            <div className="max-h-[420px] overflow-auto">
+            <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Layer Table ({layers.length})</h2>
+            <div className="max-h-[440px] overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[var(--surface)]">
-                  <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                    <th className="py-2 pr-3 font-medium">Layer</th>
-                    <th className="py-2 pr-3 font-medium">Type</th>
-                    <th className="py-2 pr-3 font-medium">Output</th>
-                    <th className="py-2 pr-3 font-medium">Params</th>
-                    <th className="py-2 pr-3 font-medium">Est. FLOPs</th>
-                    <th className="py-2 pr-3 font-medium">Latency</th>
-                    <th className="py-2 font-medium">Alignment / Hint</th>
+                <thead className="sticky top-0 bg-[var(--surface-solid)]">
+                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 font-semibold">Layer</th>
+                    <th className="py-2.5 pr-3 font-semibold">Type</th>
+                    <th className="py-2.5 pr-3 font-semibold">Output</th>
+                    <th className="py-2.5 pr-3 font-semibold">Params</th>
+                    <th className="py-2.5 pr-3 font-semibold">Est. FLOPs</th>
+                    <th className="py-2.5 pr-3 font-semibold">Latency</th>
+                    <th className="py-2.5 font-semibold">Alignment / Hint</th>
                   </tr>
                 </thead>
                 <tbody>
                   {layers.map((l) => (
-                    <tr key={l.layer_index} className="border-b border-[var(--border)]/50 last:border-0">
-                      <td className="py-2 pr-3 font-mono">{l.layer_name}</td>
-                      <td className="py-2 pr-3">{l.layer_type}</td>
-                      <td className="py-2 pr-3 font-mono">[{l.output_shape.join(', ')}]</td>
-                      <td className="py-2 pr-3 font-mono">{l.params_count.toLocaleString()}</td>
-                      <td className="py-2 pr-3 font-mono">{formatNum(l.estimated_flops, 0)}</td>
-                      <td className="py-2 pr-3 font-mono">
+                    <tr key={l.layer_index} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                      <td className="py-2.5 pr-3 font-mono text-[var(--heading)]">{l.layer_name}</td>
+                      <td className="py-2.5 pr-3">{l.layer_type}</td>
+                      <td className="py-2.5 pr-3 font-mono">[{l.output_shape.join(', ')}]</td>
+                      <td className="py-2.5 pr-3 font-mono">{l.params_count.toLocaleString()}</td>
+                      <td className="py-2.5 pr-3 font-mono">{formatNum(l.estimated_flops, 0)}</td>
+                      <td className="py-2.5 pr-3 font-mono font-medium">
                         {l.measured_latency_ms != null ? `${l.measured_latency_ms.toFixed(4)} ms` : '—'}
                       </td>
-                      <td className="py-2">
+                      <td className="py-2.5">
                         {l.alignment_flags?.potential_issue ? (
-                          <Badge tone="peach">{l.alignment_flags.potential_issue}</Badge>
+                          <Badge tone="rose">{l.alignment_flags.potential_issue}</Badge>
                         ) : l.bottleneck_hint && l.bottleneck_hint !== 'balanced_or_insufficient_evidence' ? (
-                          <Badge tone="blue">{l.bottleneck_hint}</Badge>
+                          <Badge tone="purple">{l.bottleneck_hint}</Badge>
                         ) : (
-                          <Badge tone="mint">aligned</Badge>
+                          <Badge tone="navy">aligned</Badge>
                         )}
                       </td>
                     </tr>

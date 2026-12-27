@@ -141,23 +141,23 @@ export function BenchmarkLabPage() {
       <PageHeader
         title="Benchmark Laboratory"
         subtitle="Configure isolated sequential sweeps with warmup, randomized ordering, and raw sample capture."
-        badge={<Badge tone={cudaAvailable ? 'mint' : 'blue'}>{cudaAvailable ? 'CPU + CUDA Ready' : 'CPU Only'}</Badge>}
+        badge={<Badge tone={cudaAvailable ? 'navy' : 'purple'}>{cudaAvailable ? 'CPU + CUDA Ready' : 'CPU Only'}</Badge>}
       />
 
       {error && <ErrorBanner message={error} />}
 
-      <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="mb-4 text-sm font-semibold">Sweep Configuration</h2>
-          <div className="mb-4 flex flex-wrap gap-2">
+          <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Sweep Configuration</h2>
+          <div className="mb-5 flex flex-wrap gap-1.5">
             {Object.keys(presets).map((p) => (
               <button
                 key={p}
                 onClick={() => applyPreset(p)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer transition ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-all duration-200 active:scale-[0.96] ${
                   selectedPreset === p
-                    ? 'border-[var(--lavender)] bg-[var(--lavender-soft)] text-[var(--lavender-ink)]'
-                    : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                    ? 'bg-[#52366F] text-white shadow-sm'
+                    : 'border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:bg-[#86396E]/12 hover:text-[var(--heading)]'
                 }`}
               >
                 {p}
@@ -165,9 +165,9 @@ export function BenchmarkLabPage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Operation</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Operation</span>
               <select className="tf-input w-full" value={operation} onChange={(e) => setOperation(e.target.value)}>
                 <option value="linear">Linear</option>
                 <option value="matmul">MatMul</option>
@@ -178,7 +178,7 @@ export function BenchmarkLabPage() {
               </select>
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Device</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Device</span>
               <select className="tf-input w-full" value={device} onChange={(e) => setDevice(e.target.value)}>
                 <option value="cpu">CPU</option>
                 <option value="cuda" disabled={!cudaAvailable}>
@@ -187,7 +187,7 @@ export function BenchmarkLabPage() {
               </select>
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Precision</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Precision</span>
               <select className="tf-input w-full" value={precision} onChange={(e) => setPrecision(e.target.value)}>
                 <option value="fp32">FP32</option>
                 <option value="fp16">FP16</option>
@@ -197,32 +197,32 @@ export function BenchmarkLabPage() {
             </label>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Dimensions (comma-separated)</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Dimensions (comma-separated)</span>
               <input className="tf-input font-mono w-full" value={dimensions} onChange={(e) => setDimensions(e.target.value)} />
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Batch Sizes</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Batch Sizes</span>
               <input className="tf-input font-mono w-full" value={batchSizes} onChange={(e) => setBatchSizes(e.target.value)} />
             </label>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Warmup</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Warmup</span>
               <input type="number" min={1} max={100} className="tf-input font-mono w-full" value={warmup} onChange={(e) => setWarmup(Number(e.target.value))} />
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Measure Iters</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Measure Iters</span>
               <input type="number" min={3} max={300} className="tf-input font-mono w-full" value={iters} onChange={(e) => setIters(Number(e.target.value))} />
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">CPU Threads</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">CPU Threads</span>
               <input type="number" min={1} max={64} className="tf-input font-mono w-full" value={threads} onChange={(e) => setThreads(Number(e.target.value))} />
             </label>
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Layout</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Layout</span>
               <select className="tf-input w-full" value={contiguous} onChange={(e) => setContiguous(e.target.value as 'true' | 'false' | 'both')}>
                 <option value="true">Contiguous</option>
                 <option value="false">Non-contiguous</option>
@@ -231,7 +231,7 @@ export function BenchmarkLabPage() {
             </label>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={() => handleStart(false)} disabled={status === 'running'}>
               <Play className="h-4 w-4" /> Run Custom Sweep
             </Button>
@@ -248,12 +248,12 @@ export function BenchmarkLabPage() {
 
         {/* Live Monitor */}
         <Card className="flex flex-col">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Terminal className="h-4 w-4 text-[var(--lavender-ink)]" />
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--heading)]">
+              <Terminal className="h-4 w-4 text-[#86396E]" />
               Live Worker Stream
             </div>
-            <Badge tone={status === 'completed' ? 'mint' : status === 'running' ? 'blue' : status === 'failed' ? 'rose' : 'neutral'}>
+            <Badge tone={status === 'completed' ? 'navy' : status === 'running' ? 'purple' : status === 'failed' ? 'rose' : 'neutral'}>
               {status}
             </Badge>
           </div>
@@ -263,13 +263,16 @@ export function BenchmarkLabPage() {
               {completed}/{total} ({Math.round(progress * 100)}%)
             </span>
           </div>
-          <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+          <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
             <div
-              className="h-full rounded-full bg-[#6D4AFF] transition-all duration-200"
-              style={{ width: `${Math.round(progress * 100)}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.round(progress * 100)}%`,
+                background: 'linear-gradient(90deg, #1D356D, #52366F, #86396E, #C23E73)',
+              }}
             />
           </div>
-          <div className="h-56 flex-1 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/70 p-3 font-mono text-[11px] leading-relaxed">
+          <div className="h-60 flex-1 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 font-mono text-[11px] leading-relaxed">
             {logs.length === 0 ? (
               <span className="text-[var(--text-muted)]">Waiting for benchmark worker events...</span>
             ) : (
@@ -277,53 +280,58 @@ export function BenchmarkLabPage() {
             )}
           </div>
           {activeId && status === 'completed' && (
-            <Link to={`/alignment?exp=${activeId}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--lavender-ink)] hover:underline">
-              Open in Alignment Explorer <ExternalLink className="h-3 w-3" />
+            <Link
+              to={`/alignment?exp=${activeId}`}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C23E73] hover:underline"
+            >
+              Open in Alignment Explorer <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           )}
         </Card>
       </div>
 
       {/* Results & History */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="mb-3 text-sm font-semibold">Measured Results ({results.length})</h2>
+          <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">
+            Measured Results ({results.length})
+          </h2>
           {results.length > 0 ? (
-            <div className="max-h-[420px] overflow-auto">
+            <div className="max-h-[440px] overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[var(--surface)]">
-                  <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                    <th className="py-2 pr-3 font-medium">Op</th>
-                    <th className="py-2 pr-3 font-medium">Dev/Prec</th>
-                    <th className="py-2 pr-3 font-medium">B</th>
-                    <th className="py-2 pr-3 font-medium">M×N×K</th>
-                    <th className="py-2 pr-3 font-medium">Median (ms)</th>
-                    <th className="py-2 pr-3 font-medium">95% CI</th>
-                    <th className="py-2 pr-3 font-medium">GFLOPS</th>
-                    <th className="py-2 font-medium">Verified</th>
+                <thead className="sticky top-0 bg-[var(--surface-solid)]">
+                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 font-semibold">Op</th>
+                    <th className="py-2.5 pr-3 font-semibold">Dev/Prec</th>
+                    <th className="py-2.5 pr-3 font-semibold">B</th>
+                    <th className="py-2.5 pr-3 font-semibold">M×N×K</th>
+                    <th className="py-2.5 pr-3 font-semibold">Median (ms)</th>
+                    <th className="py-2.5 pr-3 font-semibold">95% CI</th>
+                    <th className="py-2.5 pr-3 font-semibold">GFLOPS</th>
+                    <th className="py-2.5 font-semibold">Verified</th>
                   </tr>
                 </thead>
                 <tbody>
                   {results.slice(0, 120).map((r) => (
-                    <tr key={r.config_id} className="border-b border-[var(--border)]/50 last:border-0">
-                      <td className="py-2 pr-3 font-mono">{r.operation}</td>
-                      <td className="py-2 pr-3 font-mono">{r.device}/{r.precision}</td>
-                      <td className="py-2 pr-3 font-mono">{r.batch_size}</td>
-                      <td className="py-2 pr-3 font-mono">{r.m}×{r.n}×{r.k}</td>
-                      <td className="py-2 pr-3 font-mono font-medium">
+                    <tr key={r.config_id} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                      <td className="py-2.5 pr-3 font-mono">{r.operation}</td>
+                      <td className="py-2.5 pr-3 font-mono">{r.device}/{r.precision}</td>
+                      <td className="py-2.5 pr-3 font-mono">{r.batch_size}</td>
+                      <td className="py-2.5 pr-3 font-mono">{r.m}×{r.n}×{r.k}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--heading)]">
                         {r.median_ms != null ? r.median_ms.toFixed(4) : r.skip_reason || r.status}
                       </td>
-                      <td className="py-2 pr-3 font-mono text-[var(--text-muted)]">
+                      <td className="py-2.5 pr-3 font-mono text-[var(--text-muted)]">
                         {r.ci95_low_ms != null && r.ci95_high_ms != null
                           ? `[${r.ci95_low_ms.toFixed(3)}, ${r.ci95_high_ms.toFixed(3)}]`
                           : '—'}
                       </td>
-                      <td className="py-2 pr-3 font-mono">
+                      <td className="py-2.5 pr-3 font-mono">
                         {r.effective_gflops != null ? r.effective_gflops.toFixed(1) : '—'}
                       </td>
-                      <td className="py-2">
+                      <td className="py-2.5">
                         {r.numerical_verified === true ? (
-                          <Badge tone="mint">ok</Badge>
+                          <Badge tone="navy">ok</Badge>
                         ) : r.numerical_verified === false ? (
                           <Badge tone="rose">drift</Badge>
                         ) : (
@@ -344,8 +352,8 @@ export function BenchmarkLabPage() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold">Past Sweeps</h2>
-          <div className="space-y-2 max-h-[420px] overflow-y-auto">
+          <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Past Sweeps</h2>
+          <div className="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
             {history.length === 0 && (
               <p className="text-xs text-[var(--text-muted)]">No completed sweeps yet.</p>
             )}
@@ -357,11 +365,11 @@ export function BenchmarkLabPage() {
                   setStatus(exp.status)
                   loadExperimentResults(exp.id)
                 }}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/40 p-3 text-left transition hover:border-[var(--lavender)] cursor-pointer"
+                className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#86396E]/50 cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold">#{exp.id} {exp.name}</span>
-                  <Badge tone={exp.status === 'completed' ? 'mint' : 'neutral'}>{exp.status}</Badge>
+                  <span className="truncate text-xs font-semibold text-[var(--heading)]">#{exp.id} {exp.name}</span>
+                  <Badge tone={exp.status === 'completed' ? 'navy' : 'neutral'}>{exp.status}</Badge>
                 </div>
                 <div className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
                   {exp.completed_configs}/{exp.total_configs} configs

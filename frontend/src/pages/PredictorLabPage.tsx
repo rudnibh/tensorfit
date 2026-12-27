@@ -14,7 +14,7 @@ import {
 import { Play, TrendingUp } from 'lucide-react'
 import { api } from '../services/api'
 import { ChartCard } from '../charts/ChartCard'
-import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader } from '../components/ui'
+import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, SegmentedControl, StatCard } from '../components/ui'
 
 export function PredictorLabPage() {
   const [algorithm, setAlgorithm] = useState('hist_gradient_boosting')
@@ -24,7 +24,6 @@ export function PredictorLabPage() {
   const [splitTab, setSplitTab] = useState('grouped_random')
   const [error, setError] = useState<string | null>(null)
 
-  // Live predict form
   const [pOp, setPOp] = useState('linear')
   const [pBatch, setPBatch] = useState(16)
   const [pDim, setPDim] = useState(512)
@@ -79,9 +78,8 @@ export function PredictorLabPage() {
   const baselines = (activeEval?.baseline_comparison as Record<string, Record<string, number>>) || {}
   const ablationObj = ((evalData?.ablation as Record<string, unknown>)?.ablations as Record<string, Record<string, unknown>>) || {}
   const ablationRows = Object.entries(ablationObj).map(([k, v]) => ({
-    name: k.replace('without_', '-').replace('full_model', 'full'),
+    name: k.replace('without_', '−').replace('full_model', 'full'),
     mae_ms: Number(v.mae_ms || 0),
-    delta: Number(v.delta_mae_vs_full_ms || 0),
   }))
 
   return (
@@ -97,7 +95,7 @@ export function PredictorLabPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Algorithm</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Algorithm</span>
               <select className="tf-input" value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
                 <option value="hist_gradient_boosting">Histogram Gradient Boosting</option>
                 <option value="random_forest">Random Forest</option>
@@ -105,8 +103,8 @@ export function PredictorLabPage() {
                 <option value="linear">Linear Regression</option>
               </select>
             </label>
-            <label className="flex items-center gap-1.5 text-xs pb-2">
-              <input type="checkbox" checked={logTarget} onChange={(e) => setLogTarget(e.target.checked)} />
+            <label className="flex items-center gap-2 pb-2.5 text-xs font-medium">
+              <input type="checkbox" className="accent-[#C23E73]" checked={logTarget} onChange={(e) => setLogTarget(e.target.checked)} />
               Log-transform latency
             </label>
             <Button onClick={handleTrain} disabled={training}>
@@ -122,9 +120,9 @@ export function PredictorLabPage() {
             </select>
             <input type="number" className="tf-input w-20 font-mono text-xs" value={pBatch} onChange={(e) => setPBatch(Number(e.target.value))} title="Batch" />
             <input type="number" className="tf-input w-20 font-mono text-xs" value={pDim} onChange={(e) => setPDim(Number(e.target.value))} title="Dim N=K" />
-            <Button variant="secondary" onClick={handlePredict}>Predict</Button>
+            <Button variant="navy" onClick={handlePredict}>Predict</Button>
             {predOut && (
-              <Badge tone="lavender" className="py-1.5 font-mono">
+              <Badge tone="rose" className="py-1.5 px-3 font-mono">
                 {Number(predOut.predicted_latency_ms).toFixed(4)} ms
               </Badge>
             )}
@@ -135,42 +133,36 @@ export function PredictorLabPage() {
       {!active ? (
         <EmptyState
           title="No trained latency predictor yet"
-          description="Run at least 12 benchmark configurations in the Benchmark Lab (e.g., `predictor_dataset` or `alignment`), then click Train Predictor."
+          description="Run at least 12 benchmark configurations in the Benchmark Lab, then click Train Predictor."
           icon={<TrendingUp className="h-5 w-5" />}
         />
       ) : (
         <div className="space-y-6">
           {Boolean(active.single_device_warning) && (
-            <div className="rounded-xl border border-[var(--peach)] bg-[var(--peach-soft)] px-4 py-2.5 text-xs text-[var(--peach-ink)]">
-              Single-device dataset ({String((active.device_scope as string[]).join(', '))}): cross-hardware generalization is unavailable until benchmarks from a second device are added.
+            <div className="rounded-2xl border border-[#86396E]/25 bg-[#86396E]/10 dark:bg-[#86396E]/22 px-4 py-3 text-xs text-[#52366F] dark:text-white">
+              Single-device dataset ({(active.device_scope as string[]).join(', ')}): cross-hardware generalization is unavailable until benchmarks from a second device are added.
             </div>
           )}
 
-          {/* Split Selector */}
-          <div className="flex flex-wrap gap-2">
-            {Object.keys(evaluations).map((s) => (
-              <button
-                key={s}
-                onClick={() => setSplitTab(s)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                  splitTab === s
-                    ? 'border-[var(--lavender)] bg-[var(--lavender-soft)] text-[var(--lavender-ink)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
-                }`}
-              >
-                {s.replace('_', ' ')}
-              </button>
-            ))}
-          </div>
+          {Object.keys(evaluations).length > 0 && (
+            <SegmentedControl
+              value={splitTab}
+              onChange={setSplitTab}
+              options={Object.keys(evaluations).map((s) => ({
+                value: s,
+                label: s.replace('_', ' '),
+              }))}
+            />
+          )}
 
           {activeEval?.status === 'completed' ? (
             <>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-                <Card><div className="text-[11px] text-[var(--text-muted)]">MAE (ms)</div><div className="mt-1 font-mono text-lg font-semibold">{Number(activeEval.mae_ms).toFixed(4)}</div></Card>
-                <Card><div className="text-[11px] text-[var(--text-muted)]">RMSE (ms)</div><div className="mt-1 font-mono text-lg font-semibold">{Number(activeEval.rmse_ms).toFixed(4)}</div></Card>
-                <Card><div className="text-[11px] text-[var(--text-muted)]">MdAPE (%)</div><div className="mt-1 font-mono text-lg font-semibold">{Number(activeEval.mdape_pct).toFixed(1)}%</div></Card>
-                <Card><div className="text-[11px] text-[var(--text-muted)]">R² Score</div><div className="mt-1 font-mono text-lg font-semibold">{activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'}</div></Card>
-                <Card><div className="text-[11px] text-[var(--text-muted)]">Spearman ρ</div><div className="mt-1 font-mono text-lg font-semibold">{activeEval.spearman_rho != null ? Number(activeEval.spearman_rho).toFixed(3) : '—'}</div></Card>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+                <StatCard label="MAE (ms)" value={Number(activeEval.mae_ms).toFixed(4)} tone="navy" />
+                <StatCard label="RMSE (ms)" value={Number(activeEval.rmse_ms).toFixed(4)} tone="purple" />
+                <StatCard label="MdAPE" value={`${Number(activeEval.mdape_pct).toFixed(1)}%`} tone="plum" />
+                <StatCard label="R² Score" value={activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'} tone="rose" />
+                <StatCard label="Spearman ρ" value={activeEval.spearman_rho != null ? Number(activeEval.spearman_rho).toFixed(3) : '—'} tone="navy" />
               </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -180,8 +172,8 @@ export function PredictorLabPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                       <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
                       <YAxis type="number" dataKey="predicted_ms" name="Predicted (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
-                      <Scatter data={scatter} fill="#6D4AFF" name="Configs" />
+                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                      <Scatter data={scatter} fill="#1D356D" name="Configs" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 </ChartCard>
@@ -192,9 +184,9 @@ export function PredictorLabPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                       <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
                       <YAxis type="number" dataKey="residual_ms" name="Residual (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <ReferenceLine y={0} stroke="#059669" strokeDasharray="4 4" />
-                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
-                      <Scatter data={scatter} fill="#DB2777" name="Residual" />
+                      <ReferenceLine y={0} stroke="#52366F" strokeDasharray="4 4" />
+                      <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                      <Scatter data={scatter} fill="#C23E73" name="Residual" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 </ChartCard>
@@ -208,8 +200,8 @@ export function PredictorLabPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis type="number" fontSize={10} stroke="var(--text-muted)" />
                         <YAxis type="category" dataKey="name" fontSize={10} width={80} stroke="var(--text-muted)" />
-                        <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
-                        <Bar dataKey="importance" fill="#2563EB" radius={[0, 6, 6, 0]} />
+                        <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                        <Bar dataKey="importance" fill="#52366F" radius={[0, 8, 8, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -222,8 +214,8 @@ export function PredictorLabPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                         <XAxis dataKey="name" fontSize={10} angle={-20} textAnchor="end" stroke="var(--text-muted)" />
                         <YAxis fontSize={11} stroke="var(--text-muted)" />
-                        <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
-                        <Bar dataKey="mae_ms" name="MAE (ms)" fill="#059669" radius={[6, 6, 0, 0]} />
+                        <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
+                        <Bar dataKey="mae_ms" name="MAE (ms)" fill="#86396E" radius={[8, 8, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -231,36 +223,36 @@ export function PredictorLabPage() {
               </div>
 
               <Card>
-                <h2 className="mb-3 text-sm font-semibold">Baseline Comparison ({splitTab})</h2>
+                <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Baseline Comparison ({splitTab})</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                        <th className="py-2 pr-3 font-medium">Model</th>
-                        <th className="py-2 pr-3 font-medium">MAE (ms)</th>
-                        <th className="py-2 pr-3 font-medium">RMSE (ms)</th>
-                        <th className="py-2 pr-3 font-medium">MdAPE (%)</th>
-                        <th className="py-2 pr-3 font-medium">R²</th>
-                        <th className="py-2 font-medium">Spearman ρ</th>
+                      <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <th className="py-2.5 pr-3 font-semibold">Model</th>
+                        <th className="py-2.5 pr-3 font-semibold">MAE (ms)</th>
+                        <th className="py-2.5 pr-3 font-semibold">RMSE (ms)</th>
+                        <th className="py-2.5 pr-3 font-semibold">MdAPE (%)</th>
+                        <th className="py-2.5 pr-3 font-semibold">R²</th>
+                        <th className="py-2.5 font-semibold">Spearman ρ</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b border-[var(--border)]/60 bg-[var(--lavender-soft)]/30 font-semibold">
-                        <td className="py-2 pr-3 font-mono">{String(active.algorithm)} (TensorFit)</td>
-                        <td className="py-2 pr-3 font-mono">{Number(activeEval.mae_ms).toFixed(4)}</td>
-                        <td className="py-2 pr-3 font-mono">{Number(activeEval.rmse_ms).toFixed(4)}</td>
-                        <td className="py-2 pr-3 font-mono">{Number(activeEval.mdape_pct).toFixed(1)}%</td>
-                        <td className="py-2 pr-3 font-mono">{activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'}</td>
-                        <td className="py-2 font-mono">{activeEval.spearman_rho != null ? Number(activeEval.spearman_rho).toFixed(3) : '—'}</td>
+                      <tr className="border-b border-[var(--border)]/60 bg-[#52366F]/10 font-semibold">
+                        <td className="py-3 pr-3 font-mono text-[var(--heading)]">{String(active.algorithm)} (TensorFit)</td>
+                        <td className="py-3 pr-3 font-mono">{Number(activeEval.mae_ms).toFixed(4)}</td>
+                        <td className="py-3 pr-3 font-mono">{Number(activeEval.rmse_ms).toFixed(4)}</td>
+                        <td className="py-3 pr-3 font-mono">{Number(activeEval.mdape_pct).toFixed(1)}%</td>
+                        <td className="py-3 pr-3 font-mono text-[#C23E73]">{activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'}</td>
+                        <td className="py-3 font-mono">{activeEval.spearman_rho != null ? Number(activeEval.spearman_rho).toFixed(3) : '—'}</td>
                       </tr>
                       {Object.entries(baselines).map(([name, m]) => (
-                        <tr key={name} className="border-b border-[var(--border)]/50 last:border-0">
-                          <td className="py-2 pr-3 font-mono">{name}</td>
-                          <td className="py-2 pr-3 font-mono">{Number(m.mae_ms).toFixed(4)}</td>
-                          <td className="py-2 pr-3 font-mono">{Number(m.rmse_ms).toFixed(4)}</td>
-                          <td className="py-2 pr-3 font-mono">{Number(m.mdape_pct).toFixed(1)}%</td>
-                          <td className="py-2 pr-3 font-mono">{m.r2_score != null ? Number(m.r2_score).toFixed(3) : '—'}</td>
-                          <td className="py-2 font-mono">{m.spearman_rho != null ? Number(m.spearman_rho).toFixed(3) : '—'}</td>
+                        <tr key={name} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                          <td className="py-2.5 pr-3 font-mono">{name}</td>
+                          <td className="py-2.5 pr-3 font-mono">{Number(m.mae_ms).toFixed(4)}</td>
+                          <td className="py-2.5 pr-3 font-mono">{Number(m.rmse_ms).toFixed(4)}</td>
+                          <td className="py-2.5 pr-3 font-mono">{Number(m.mdape_pct).toFixed(1)}%</td>
+                          <td className="py-2.5 pr-3 font-mono">{m.r2_score != null ? Number(m.r2_score).toFixed(3) : '—'}</td>
+                          <td className="py-2.5 font-mono">{m.spearman_rho != null ? Number(m.spearman_rho).toFixed(3) : '—'}</td>
                         </tr>
                       ))}
                     </tbody>

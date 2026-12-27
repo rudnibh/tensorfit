@@ -49,7 +49,7 @@ export function ChartCard({
       canvas.height = Math.max(1, Math.floor(rect.height * scale))
       const ctx = canvas.getContext('2d')
       if (ctx) {
-        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FFFFFF'
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface-solid').trim() || '#FFFFFF'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         ctx.scale(scale, scale)
         ctx.drawImage(img, 0, 0, rect.width, rect.height)
@@ -63,10 +63,10 @@ export function ChartCard({
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[var(--text)]">{title}</h3>
+          <h3 className="text-[15px] font-semibold tracking-tight text-[var(--heading)]">{title}</h3>
           {subtitle && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -74,14 +74,14 @@ export function ChartCard({
           <button
             onClick={handleExportSvg}
             title="Export chart as SVG"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text)] transition hover:bg-[#52366F] hover:text-white hover:border-[#52366F] active:scale-[0.96] cursor-pointer"
           >
             <Download className="h-3 w-3" /> SVG
           </button>
           <button
             onClick={handleExportPng}
             title="Export chart as PNG"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text)] transition hover:bg-[#86396E] hover:text-white hover:border-[#86396E] active:scale-[0.96] cursor-pointer"
           >
             <Download className="h-3 w-3" /> PNG
           </button>

@@ -18,9 +18,9 @@ import { api } from '../services/api'
 import type { BenchmarkRow, ExperimentSummary } from '../types'
 import { ChartCard } from '../charts/ChartCard'
 import { BatchDimHeatmap } from '../charts/Heatmap'
-import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader } from '../components/ui'
+import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, SegmentedControl } from '../components/ui'
 
-const SERIES_COLORS = ['#6D4AFF', '#2563EB', '#059669', '#D97706', '#DB2777', '#0891B2']
+const SERIES_COLORS = ['#1D356D', '#52366F', '#86396E', '#C23E73', '#3E5FA8', '#A64D8B']
 
 export function AlignmentExplorerPage() {
   const [params] = useSearchParams()
@@ -31,7 +31,7 @@ export function AlignmentExplorerPage() {
   const [opFilter, setOpFilter] = useState('linear')
   const [devFilter, setDevFilter] = useState('all')
   const [precFilter, setPrecFilter] = useState('all')
-  const [logScale, setLogScale] = useState(false)
+  const [scaleMode, setScaleMode] = useState<'linear' | 'log'>('linear')
 
   // Live alignment neighbor probe
   const [probeDim, setProbeDim] = useState(497)
@@ -133,11 +133,7 @@ export function AlignmentExplorerPage() {
         subtitle="Inspect dimension-vs-latency cliffs, batch sensitivity heatmaps, and empirically observed performance inversions."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              className="tf-input text-xs"
-              value={expId ?? ''}
-              onChange={(e) => setExpId(Number(e.target.value))}
-            >
+            <select className="tf-input text-xs" value={expId ?? ''} onChange={(e) => setExpId(Number(e.target.value))}>
               {experiments.length === 0 && <option value="">No completed sweeps</option>}
               {experiments.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -165,11 +161,11 @@ export function AlignmentExplorerPage() {
 
       {/* Live Neighbor Comparison Tool */}
       <Card className="mb-6">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold">Live Alignment Neighbor Probe</h2>
+            <h2 className="text-base font-semibold text-[var(--heading)]">Live Alignment Neighbor Probe</h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Benchmark a hidden dimension (e.g., 497) against nearby aligned candidates on actual hardware.
+              Benchmark any hidden dimension (e.g., 497) against nearby aligned candidates directly on your hardware.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -185,7 +181,7 @@ export function AlignmentExplorerPage() {
           </div>
         </div>
         {probeResult && (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             {((probeResult.candidates as Array<Record<string, unknown>>) || []).map((c) => {
               const isBest = (probeResult.best_candidate as Record<string, unknown>)?.dim === c.dim
               const isOrig = Boolean(c.is_original)
@@ -193,23 +189,23 @@ export function AlignmentExplorerPage() {
               return (
                 <div
                   key={String(c.dim)}
-                  className={`rounded-xl border p-3 ${
+                  className={`rounded-2xl border p-3.5 transition-all ${
                     isBest
-                      ? 'border-[var(--mint)] bg-[var(--mint-soft)]'
+                      ? 'border-[#1D356D] bg-[#1D356D] text-white shadow-md'
                       : isOrig
-                      ? 'border-[var(--lavender)] bg-[var(--lavender-soft)]'
-                      : 'border-[var(--border)] bg-[var(--surface-subtle)]/50'
+                      ? 'border-[#52366F]/50 bg-[#52366F]/10'
+                      : 'border-[var(--border)] bg-[var(--surface-subtle)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="font-mono text-sm font-semibold">{String(c.dim)}</span>
-                    {isBest ? <Badge tone="mint">best</Badge> : isOrig ? <Badge tone="lavender">orig</Badge> : null}
+                    {isBest ? <Badge tone="rose">best</Badge> : isOrig ? <Badge tone="purple">orig</Badge> : null}
                   </div>
-                  <div className="mt-1.5 font-mono text-xs">
+                  <div className="mt-2 font-mono text-xs">
                     {c.median_ms != null ? `${Number(c.median_ms).toFixed(4)} ms` : String(c.skip_reason || 'skipped')}
                   </div>
                   {delta != null && !isOrig && (
-                    <div className={`mt-0.5 font-mono text-[11px] ${delta < 0 ? 'text-[var(--mint-ink)]' : 'text-[var(--rose-ink)]'}`}>
+                    <div className={`mt-1 font-mono text-[11px] font-medium ${isBest ? 'text-white/90' : delta < 0 ? 'text-[#1D356D] dark:text-white' : 'text-[#C23E73]'}`}>
                       {delta > 0 ? '+' : ''}{delta.toFixed(1)}% vs {probeDim}
                     </div>
                   )}
@@ -223,7 +219,7 @@ export function AlignmentExplorerPage() {
       {filtered.length === 0 ? (
         <EmptyState
           title="No alignment dataset loaded"
-          description="Select a completed benchmark experiment or run Experiment A (`alignment`) in the Benchmark Lab."
+          description="Select a completed benchmark experiment or run Experiment A (alignment) in the Benchmark Lab."
           icon={<BarChart3 className="h-5 w-5" />}
         />
       ) : (
@@ -233,26 +229,28 @@ export function AlignmentExplorerPage() {
             subtitle="One series per batch size. Non-monotonic drops reveal alignment cliffs."
             filename={`alignment_curve_exp${expId}`}
             controls={
-              <button
-                onClick={() => setLogScale((s) => !s)}
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium cursor-pointer"
-              >
-                {logScale ? 'Log Y' : 'Linear Y'}
-              </button>
+              <SegmentedControl
+                value={scaleMode}
+                onChange={setScaleMode}
+                options={[
+                  { value: 'linear', label: 'Linear Y' },
+                  { value: 'log', label: 'Log Y' },
+                ]}
+              />
             }
           >
-            <ResponsiveContainer width="100%" height={320}>
+            <ResponsiveContainer width="100%" height={340}>
               <LineChart data={lineData} margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="dim" stroke="var(--text-muted)" fontSize={11} label={{ value: 'Dimension N', position: 'insideBottom', offset: -6, fontSize: 11 }} />
+                <XAxis dataKey="dim" stroke="var(--text-muted)" fontSize={11} label={{ value: 'Dimension N', position: 'insideBottom', offset: -6, fontSize: 11, fill: 'var(--text-muted)' }} />
                 <YAxis
-                  scale={logScale ? 'log' : 'auto'}
-                  domain={logScale ? ['auto', 'auto'] : [0, 'auto']}
+                  scale={scaleMode === 'log' ? 'log' : 'auto'}
+                  domain={scaleMode === 'log' ? ['auto', 'auto'] : [0, 'auto']}
                   stroke="var(--text-muted)"
                   fontSize={11}
-                  label={{ value: 'Median Latency (ms)', angle: -90, position: 'insideLeft', fontSize: 11 }}
+                  label={{ value: 'Median Latency (ms)', angle: -90, position: 'insideLeft', fontSize: 11, fill: 'var(--text-muted)' }}
                 />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 {batches.map((b, i) => (
                   <Line
@@ -261,8 +259,8 @@ export function AlignmentExplorerPage() {
                     dataKey={`B${b}`}
                     name={`Batch ${b}`}
                     stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
+                    strokeWidth={2.2}
+                    dot={{ r: 3.2 }}
                   />
                 ))}
               </LineChart>
@@ -272,7 +270,7 @@ export function AlignmentExplorerPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ChartCard
               title="Batch Size × Dimension Heatmap"
-              subtitle="Log-scaled color ramp showing where optimal dimensions shift with batch size."
+              subtitle="Log-scaled 4-color ramp showing where optimal dimensions shift with batch size."
               filename={`heatmap_exp${expId}`}
             >
               <BatchDimHeatmap data={heatmapData} />
@@ -283,52 +281,54 @@ export function AlignmentExplorerPage() {
               subtitle="Log-log scatter contrasting analytical FLOP count against empirical runtime."
               filename={`flops_vs_latency_exp${expId}`}
             >
-              <ResponsiveContainer width="100%" height={280}>
+              <ResponsiveContainer width="100%" height={290}>
                 <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis type="number" dataKey="flops" scale="log" domain={['auto', 'auto']} name="FLOPs" stroke="var(--text-muted)" fontSize={11} />
                   <YAxis type="number" dataKey="latency" scale="log" domain={['auto', 'auto']} name="Latency (ms)" stroke="var(--text-muted)" fontSize={11} />
-                  <ZAxis range={[40, 40]} />
-                  <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
+                  <ZAxis range={[48, 48]} />
+                  <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#059669" />
-                  <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#6D4AFF" />
+                  <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#1D356D" />
+                  <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#C23E73" />
                 </ScatterChart>
               </ResponsiveContainer>
             </ChartCard>
           </div>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold">Observed Performance Inversions ({inversions.length})</h2>
+            <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">
+              Observed Performance Inversions ({inversions.length})
+            </h2>
             {inversions.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)]">No performance inversions detected in this sweep.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                      <th className="py-2 pr-3 font-medium">Op / Batch</th>
-                      <th className="py-2 pr-3 font-medium">Smaller → Larger</th>
-                      <th className="py-2 pr-3 font-medium">Params Δ</th>
-                      <th className="py-2 pr-3 font-medium">FLOPs Δ</th>
-                      <th className="py-2 pr-3 font-medium">Speedup</th>
-                      <th className="py-2 font-medium">95% CI Separated</th>
+                    <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="py-2.5 pr-3 font-semibold">Op / Batch</th>
+                      <th className="py-2.5 pr-3 font-semibold">Smaller → Larger</th>
+                      <th className="py-2.5 pr-3 font-semibold">Params Δ</th>
+                      <th className="py-2.5 pr-3 font-semibold">FLOPs Δ</th>
+                      <th className="py-2.5 pr-3 font-semibold">Speedup</th>
+                      <th className="py-2.5 font-semibold">95% CI</th>
                     </tr>
                   </thead>
                   <tbody>
                     {inversions.slice(0, 15).map((inv, idx) => {
                       const gk = inv.group_key as Record<string, unknown>
                       return (
-                        <tr key={idx} className="border-b border-[var(--border)]/50 last:border-0">
-                          <td className="py-2 pr-3 font-mono">{String(gk?.operation)} B={String(gk?.batch_size)}</td>
-                          <td className="py-2 pr-3 font-mono">
+                        <tr key={idx} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                          <td className="py-3 pr-3 font-mono">{String(gk?.operation)} B={String(gk?.batch_size)}</td>
+                          <td className="py-3 pr-3 font-mono">
                             {String(inv.smaller_dim)} ({Number(inv.smaller_median_ms).toFixed(4)}ms) → {String(inv.larger_dim)} ({Number(inv.larger_median_ms).toFixed(4)}ms)
                           </td>
-                          <td className="py-2 pr-3 font-mono text-[var(--peach-ink)]">+{Number(inv.params_increase_pct).toFixed(1)}%</td>
-                          <td className="py-2 pr-3 font-mono text-[var(--peach-ink)]">+{Number(inv.flops_increase_pct).toFixed(1)}%</td>
-                          <td className="py-2 pr-3 font-mono font-semibold text-[var(--mint-ink)]">{Number(inv.latency_speedup).toFixed(3)}×</td>
-                          <td className="py-2">
-                            <Badge tone={inv.ci_separated ? 'mint' : 'neutral'}>
+                          <td className="py-3 pr-3 font-mono text-[#86396E] dark:text-white/90">+{Number(inv.params_increase_pct).toFixed(1)}%</td>
+                          <td className="py-3 pr-3 font-mono text-[#86396E] dark:text-white/90">+{Number(inv.flops_increase_pct).toFixed(1)}%</td>
+                          <td className="py-3 pr-3 font-mono font-semibold text-[#C23E73]">{Number(inv.latency_speedup).toFixed(3)}×</td>
+                          <td className="py-3">
+                            <Badge tone={inv.ci_separated ? 'navy' : 'neutral'}>
                               {inv.ci_separated ? 'Separated' : 'Overlapping'}
                             </Badge>
                           </td>

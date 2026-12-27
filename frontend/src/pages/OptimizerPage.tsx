@@ -66,7 +66,7 @@ export function OptimizerPage() {
     }
   }
 
-  const candidates = ((result?.candidates as Array<Record<string, unknown>>) || [])
+  const candidates = (result?.candidates as Array<Record<string, unknown>>) || []
   const baseline = result?.baseline as Record<string, unknown> | undefined
   const best = result?.best_candidate as Record<string, unknown> | undefined
   const paretoPts = candidates
@@ -90,7 +90,7 @@ export function OptimizerPage() {
       <Card className="mb-6">
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Model</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Model</span>
             <select className="tf-input" value={modelName} onChange={(e) => setModelName(e.target.value)}>
               <option value="mlp">MLP</option>
               <option value="cnn">CNN</option>
@@ -100,16 +100,16 @@ export function OptimizerPage() {
           </label>
           {modelName === 'mlp' && (
             <label className="text-xs font-medium">
-              <span className="mb-1 block text-[var(--text-muted)]">Base Hidden Dim</span>
+              <span className="mb-1.5 block text-[var(--text-muted)]">Base Hidden Dim</span>
               <input type="number" className="tf-input w-24 font-mono" value={hiddenDim} onChange={(e) => setHiddenDim(Number(e.target.value))} />
             </label>
           )}
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Batch</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Batch</span>
             <input type="number" className="tf-input w-20 font-mono" value={batchSize} onChange={(e) => setBatchSize(Number(e.target.value))} />
           </label>
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Objective</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Objective</span>
             <select className="tf-input" value={objective} onChange={(e) => setObjective(e.target.value)}>
               <option value="latency">Minimize latency</option>
               <option value="size">Minimize size</option>
@@ -119,7 +119,7 @@ export function OptimizerPage() {
             </select>
           </label>
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Search</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Search</span>
             <select className="tf-input" value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
               <option value="local_search">Local search</option>
               <option value="grid_search">Grid search</option>
@@ -127,18 +127,18 @@ export function OptimizerPage() {
             </select>
           </label>
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Max Params +%</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Max Params +%</span>
             <input type="number" className="tf-input w-20 font-mono" value={maxParamInc} onChange={(e) => setMaxParamInc(Number(e.target.value))} />
           </label>
           <label className="text-xs font-medium">
-            <span className="mb-1 block text-[var(--text-muted)]">Device</span>
+            <span className="mb-1.5 block text-[var(--text-muted)]">Device</span>
             <select className="tf-input" value={device} onChange={(e) => setDevice(e.target.value)}>
               <option value="cpu">CPU</option>
               <option value="cuda">CUDA</option>
             </select>
           </label>
-          <label className="flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={validate} onChange={(e) => setValidate(e.target.checked)} />
+          <label className="flex items-center gap-2 pb-2 text-xs font-medium">
+            <input type="checkbox" className="accent-[#C23E73]" checked={validate} onChange={(e) => setValidate(e.target.checked)} />
             Validate on hardware
           </label>
           <Button onClick={handleSearch} disabled={loading}>
@@ -151,45 +151,45 @@ export function OptimizerPage() {
       </Card>
 
       {result && baseline && (
-        <div className="mb-6 space-y-5">
-          {/* Side-by-side comparison */}
+        <div className="mb-6 space-y-6">
           {best && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <Card>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase text-[var(--text-muted)]">Original Architecture</span>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Original Architecture</span>
                   <Badge tone="neutral">baseline</Badge>
                 </div>
-                <div className="font-mono text-lg font-semibold">
+                <div className="font-mono text-2xl font-semibold text-[var(--heading)]">
                   {Number(baseline.median_ms).toFixed(4)} ms
                 </div>
-                <div className="mt-2 space-y-1 font-mono text-xs text-[var(--text-muted)]">
+                <div className="mt-3 space-y-1 font-mono text-xs text-[var(--text-muted)]">
                   <div>Params: {Number(baseline.params).toLocaleString()}</div>
                   <div>Est. FLOPs: {formatNum(Number(baseline.flops), 0)}</div>
                   <div>Est. Memory: {formatBytes(Number(baseline.memory_bytes))}</div>
                 </div>
               </Card>
-              <Card>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase text-[var(--mint-ink)]">Top Candidate</span>
-                  <Badge tone={best.validation_status === 'validated' ? 'mint' : 'peach'}>
+              <Card className="relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#86396E] to-[#C23E73]" />
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86396E] dark:text-white">Top Candidate</span>
+                  <Badge tone={best.validation_status === 'validated' ? 'navy' : 'plum'}>
                     {String(best.validation_status)}
                   </Badge>
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-lg font-semibold">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <span className="font-mono text-2xl font-semibold text-[var(--heading)]">
                     {best.effective_latency_ms != null ? `${Number(best.effective_latency_ms).toFixed(4)} ms` : '—'}
                   </span>
                   {best.speedup_vs_original != null && (
-                    <Badge tone="mint">{Number(best.speedup_vs_original).toFixed(2)}× speedup</Badge>
+                    <Badge tone="rose">{Number(best.speedup_vs_original).toFixed(2)}× speedup</Badge>
                   )}
                 </div>
-                <div className="mt-2 space-y-1 font-mono text-xs text-[var(--text-muted)]">
+                <div className="mt-3 space-y-1 font-mono text-xs text-[var(--text-muted)]">
                   <div>{String(best.architecture_name)} · {String(best.modification_type)}</div>
                   <div>Params: {Number(best.params_proposed).toLocaleString()} ({Number(best.params_delta_pct) > 0 ? '+' : ''}{Number(best.params_delta_pct).toFixed(1)}%)</div>
                   <div>Est. Memory: {formatBytes(Number(best.memory_proposed_bytes))}</div>
                 </div>
-                <p className="mt-2 text-[11px] text-[var(--peach-ink)]">
+                <p className="mt-3 text-[11px] text-[#86396E] dark:text-white/85 leading-relaxed">
                   {String(result.pretrained_weights_notice)}
                 </p>
               </Card>
@@ -199,55 +199,55 @@ export function OptimizerPage() {
           {paretoPts.length > 0 && (
             <ChartCard
               title="Architecture Pareto Frontier (Params vs. Latency)"
-              subtitle="Green points are non-dominated Pareto-optimal architectures."
+              subtitle="Deep Navy points are non-dominated Pareto-optimal architectures."
               filename={`pareto_${modelName}`}
             >
-              <ResponsiveContainer width="100%" height={280}>
+              <ResponsiveContainer width="100%" height={290}>
                 <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis type="number" dataKey="params" name="Parameters" fontSize={11} stroke="var(--text-muted)" />
                   <YAxis type="number" dataKey="latency" name="Latency (ms)" fontSize={11} stroke="var(--text-muted)" />
-                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, fontSize: 12 }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Scatter name="Pareto optimal" data={paretoPts.filter((p) => p.isPareto)} fill="#059669" />
-                  <Scatter name="Dominated" data={paretoPts.filter((p) => !p.isPareto)} fill="#A78BFA" />
+                  <Scatter name="Pareto optimal" data={paretoPts.filter((p) => p.isPareto)} fill="#1D356D" />
+                  <Scatter name="Dominated" data={paretoPts.filter((p) => !p.isPareto)} fill="#C23E73" />
                 </ScatterChart>
               </ResponsiveContainer>
             </ChartCard>
           )}
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold">Candidate Table ({candidates.length})</h2>
+            <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">Candidate Table ({candidates.length})</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                    <th className="py-2 pr-3 font-medium">Candidate</th>
-                    <th className="py-2 pr-3 font-medium">Modification</th>
-                    <th className="py-2 pr-3 font-medium">Latency (ms)</th>
-                    <th className="py-2 pr-3 font-medium">Speedup</th>
-                    <th className="py-2 pr-3 font-medium">Params Δ</th>
-                    <th className="py-2 pr-3 font-medium">Pareto</th>
-                    <th className="py-2 font-medium">Status</th>
+                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 font-semibold">Candidate</th>
+                    <th className="py-2.5 pr-3 font-semibold">Modification</th>
+                    <th className="py-2.5 pr-3 font-semibold">Latency (ms)</th>
+                    <th className="py-2.5 pr-3 font-semibold">Speedup</th>
+                    <th className="py-2.5 pr-3 font-semibold">Params Δ</th>
+                    <th className="py-2.5 pr-3 font-semibold">Pareto</th>
+                    <th className="py-2.5 font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {candidates.map((c) => (
-                    <tr key={String(c.architecture_name)} className="border-b border-[var(--border)]/50 last:border-0">
-                      <td className="py-2 pr-3 font-mono">{String(c.architecture_name)}</td>
-                      <td className="py-2 pr-3">{String(c.modification_type)}</td>
-                      <td className="py-2 pr-3 font-mono">
+                    <tr key={String(c.architecture_name)} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                      <td className="py-2.5 pr-3 font-mono text-[var(--heading)]">{String(c.architecture_name)}</td>
+                      <td className="py-2.5 pr-3">{String(c.modification_type)}</td>
+                      <td className="py-2.5 pr-3 font-mono">
                         {c.effective_latency_ms != null ? Number(c.effective_latency_ms).toFixed(4) : '—'}
                       </td>
-                      <td className="py-2 pr-3 font-mono">
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[#C23E73]">
                         {c.speedup_vs_original != null ? `${Number(c.speedup_vs_original).toFixed(3)}×` : '—'}
                       </td>
-                      <td className="py-2 pr-3 font-mono">
+                      <td className="py-2.5 pr-3 font-mono">
                         {Number(c.params_delta_pct) > 0 ? '+' : ''}{Number(c.params_delta_pct).toFixed(1)}%
                       </td>
-                      <td className="py-2 pr-3">{c.is_pareto ? <Badge tone="mint">Pareto</Badge> : '—'}</td>
-                      <td className="py-2">
-                        <Badge tone={c.validation_status === 'validated' ? 'blue' : 'peach'}>
+                      <td className="py-2.5 pr-3">{c.is_pareto ? <Badge tone="navy">Pareto</Badge> : '—'}</td>
+                      <td className="py-2.5">
+                        <Badge tone={c.validation_status === 'validated' ? 'purple' : 'plum'}>
                           {String(c.validation_status)}
                         </Badge>
                       </td>
@@ -262,31 +262,31 @@ export function OptimizerPage() {
 
       {pruningRes && (
         <Card className="mb-6">
-          <h2 className="mb-1 text-sm font-semibold">Experiment G — Conventional vs. Hardware-Aware Pruning</h2>
-          <p className="mb-3 text-xs text-[var(--text-muted)]">
+          <h2 className="mb-1 text-base font-semibold text-[var(--heading)]">Experiment G — Conventional vs. Hardware-Aware Pruning</h2>
+          <p className="mb-4 text-xs text-[var(--text-muted)]">
             Dataset used: <span className="font-mono">{String(pruningRes.dataset_used)}</span>
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                  <th className="py-2 pr-3 font-medium">Variant</th>
-                  <th className="py-2 pr-3 font-medium">Width</th>
-                  <th className="py-2 pr-3 font-medium">Params</th>
-                  <th className="py-2 pr-3 font-medium">Accuracy</th>
-                  <th className="py-2 pr-3 font-medium">Latency (ms)</th>
-                  <th className="py-2 font-medium">Speedup</th>
+                <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2.5 pr-3 font-semibold">Variant</th>
+                  <th className="py-2.5 pr-3 font-semibold">Width</th>
+                  <th className="py-2.5 pr-3 font-semibold">Params</th>
+                  <th className="py-2.5 pr-3 font-semibold">Accuracy</th>
+                  <th className="py-2.5 pr-3 font-semibold">Latency (ms)</th>
+                  <th className="py-2.5 font-semibold">Speedup</th>
                 </tr>
               </thead>
               <tbody>
                 {((pruningRes.variants as Array<Record<string, unknown>>) || []).map((v) => (
-                  <tr key={String(v.variant)} className="border-b border-[var(--border)]/50 last:border-0">
-                    <td className="py-2 pr-3 font-mono">{String(v.variant)}</td>
-                    <td className="py-2 pr-3 font-mono">{String(v.hidden_dim)}</td>
-                    <td className="py-2 pr-3 font-mono">{Number(v.params).toLocaleString()}</td>
-                    <td className="py-2 pr-3 font-mono">{(Number(v.accuracy) * 100).toFixed(2)}%</td>
-                    <td className="py-2 pr-3 font-mono">{Number(v.median_ms).toFixed(4)}</td>
-                    <td className="py-2 font-mono">{Number(v.speedup_vs_original).toFixed(3)}×</td>
+                  <tr key={String(v.variant)} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-subtle)]">
+                    <td className="py-2.5 pr-3 font-mono text-[var(--heading)]">{String(v.variant)}</td>
+                    <td className="py-2.5 pr-3 font-mono">{String(v.hidden_dim)}</td>
+                    <td className="py-2.5 pr-3 font-mono">{Number(v.params).toLocaleString()}</td>
+                    <td className="py-2.5 pr-3 font-mono">{(Number(v.accuracy) * 100).toFixed(2)}%</td>
+                    <td className="py-2.5 pr-3 font-mono">{Number(v.median_ms).toFixed(4)}</td>
+                    <td className="py-2.5 font-mono font-semibold text-[#C23E73]">{Number(v.speedup_vs_original).toFixed(3)}×</td>
                   </tr>
                 ))}
               </tbody>

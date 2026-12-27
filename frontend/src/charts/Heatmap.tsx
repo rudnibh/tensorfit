@@ -27,14 +27,14 @@ export function BatchDimHeatmap({
   const maxLog = Math.max(...logs)
   const span = Math.max(maxLog - minLog, 1e-6)
 
+  // Signature 4-color ramp: #1D356D -> #52366F -> #86396E -> #C23E73
   const cellColor = (val: number) => {
     const t = (Math.log10(Math.max(val, 1e-6)) - minLog) / span
-    // Accessible pastel mint -> blue -> lavender -> rose ramp
     const stops = [
-      [167, 243, 208],
-      [147, 197, 253],
-      [167, 139, 250],
-      [244, 114, 182],
+      [29, 53, 109],   // #1D356D Deep Navy (fast)
+      [82, 54, 111],   // #52366F Deep Purple
+      [134, 57, 110],  // #86396E Rich Plum
+      [194, 62, 115],  // #C23E73 Vibrant Rose (slow)
     ]
     const scaled = Math.min(stops.length - 1, Math.max(0, t * (stops.length - 1)))
     const i = Math.floor(scaled)
@@ -48,33 +48,33 @@ export function BatchDimHeatmap({
   }
 
   const cellW = 54
-  const cellH = 34
-  const padL = 56
+  const cellH = 36
+  const padL = 58
   const padB = 34
-  const padT = 10
+  const padT = 8
   const width = padL + cols.length * cellW + 12
   const height = padT + rows.length * cellH + padB
 
   return (
     <div className="w-full overflow-x-auto">
-      <div className="mb-2 flex items-center justify-between text-xs text-[var(--text-muted)]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
         <span>
           {hovered ? (
             <>
-              <strong className="text-[var(--text)]">
+              <strong className="text-[var(--heading)]">
                 {rowLabel} {hovered.row} × {colLabel} {hovered.col}
               </strong>{' '}
-              — <span className="font-mono text-[var(--text)]">{hovered.value.toFixed(4)} ms</span>
+              — <span className="font-mono font-medium text-[#C23E73]">{hovered.value.toFixed(4)} ms</span>
             </>
           ) : (
-            'Hover a cell to inspect median latency (log-scaled color ramp).'
+            'Hover a tile to inspect median latency (log₁₀ color scale).'
           )}
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2 font-medium">
           <span>Fast</span>
           <span
-            className="inline-block h-2.5 w-24 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #A7F3D0, #93C5FD, #A78BFA, #F472B6)' }}
+            className="inline-block h-2.5 w-28 rounded-full"
+            style={{ background: 'linear-gradient(90deg, #1D356D, #52366F, #86396E, #C23E73)' }}
           />
           <span>Slow</span>
         </span>
@@ -83,7 +83,7 @@ export function BatchDimHeatmap({
         {rows.map((r, ri) => (
           <g key={r}>
             <text
-              x={padL - 8}
+              x={padL - 10}
               y={padT + ri * cellH + cellH / 2 + 4}
               textAnchor="end"
               fontSize="11"
@@ -96,21 +96,23 @@ export function BatchDimHeatmap({
               const v = map.get(`${r}:${c}`)
               const x = padL + ci * cellW
               const y = padT + ri * cellH
+              const isActive = hovered?.row === r && hovered?.col === c
               return (
                 <g
                   key={c}
                   onMouseEnter={() => v != null && setHovered({ row: r, col: c, value: v })}
                   onMouseLeave={() => setHovered(null)}
+                  style={{ cursor: v != null ? 'pointer' : 'default' }}
                 >
                   <rect
                     x={x + 2}
                     y={y + 2}
                     width={cellW - 4}
                     height={cellH - 4}
-                    rx={6}
+                    rx={8}
                     fill={v != null ? cellColor(v) : 'var(--surface-subtle)'}
-                    stroke={hovered?.row === r && hovered?.col === c ? 'var(--text)' : 'transparent'}
-                    strokeWidth={1.5}
+                    stroke={isActive ? '#FFFFFF' : 'transparent'}
+                    strokeWidth={2}
                   />
                   {v != null && (
                     <text
@@ -118,7 +120,8 @@ export function BatchDimHeatmap({
                       y={y + cellH / 2 + 4}
                       textAnchor="middle"
                       fontSize="9.5"
-                      fill="#1E2336"
+                      fontWeight={500}
+                      fill="#FFFFFF"
                       className="font-mono"
                     >
                       {v >= 1 ? v.toFixed(2) : v.toFixed(3)}
@@ -136,8 +139,8 @@ export function BatchDimHeatmap({
             y={padT + rows.length * cellH + 18}
             textAnchor="middle"
             fontSize="10.5"
-            fill={c % 64 === 0 ? 'var(--lavender-ink)' : 'var(--text-muted)'}
-            fontWeight={c % 64 === 0 ? 600 : 400}
+            fill={c % 64 === 0 ? 'var(--heading)' : 'var(--text-muted)'}
+            fontWeight={c % 64 === 0 ? 700 : 400}
             className="font-mono"
           >
             {c}
