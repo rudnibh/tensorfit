@@ -138,7 +138,7 @@ export function OptimizerPage() {
             </select>
           </label>
           <label className="flex items-center gap-2 pb-2 text-xs font-medium">
-            <input type="checkbox" className="accent-[#C23E73]" checked={validate} onChange={(e) => setValidate(e.target.checked)} />
+            <input type="checkbox" className="accent-[#867070]" checked={validate} onChange={(e) => setValidate(e.target.checked)} />
             Validate on hardware
           </label>
           <Button onClick={handleSearch} disabled={loading}>
@@ -169,9 +169,9 @@ export function OptimizerPage() {
                 </div>
               </Card>
               <Card className="relative overflow-hidden">
-                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#86396E] to-[#C23E73]" />
+                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#867070] to-[#D5B4B4]" />
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86396E] dark:text-white">Top Candidate</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#867070] dark:text-[#D5B4B4]">Top Candidate</span>
                   <Badge tone={best.validation_status === 'validated' ? 'navy' : 'plum'}>
                     {String(best.validation_status)}
                   </Badge>
@@ -189,7 +189,7 @@ export function OptimizerPage() {
                   <div>Params: {Number(best.params_proposed).toLocaleString()} ({Number(best.params_delta_pct) > 0 ? '+' : ''}{Number(best.params_delta_pct).toFixed(1)}%)</div>
                   <div>Est. Memory: {formatBytes(Number(best.memory_proposed_bytes))}</div>
                 </div>
-                <p className="mt-3 text-[11px] text-[#86396E] dark:text-white/85 leading-relaxed">
+                <p className="mt-3 text-[11px] text-[#766363] dark:text-[#E4D0D0] leading-relaxed">
                   {String(result.pretrained_weights_notice)}
                 </p>
               </Card>
@@ -209,8 +209,8 @@ export function OptimizerPage() {
                   <YAxis type="number" dataKey="latency" name="Latency (ms)" fontSize={11} stroke="var(--text-muted)" />
                   <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Scatter name="Pareto optimal" data={paretoPts.filter((p) => p.isPareto)} fill="#1D356D" />
-                  <Scatter name="Dominated" data={paretoPts.filter((p) => !p.isPareto)} fill="#C23E73" />
+                  <Scatter name="Pareto optimal" data={paretoPts.filter((p) => p.isPareto)} fill="#867070" />
+                  <Scatter name="Dominated" data={paretoPts.filter((p) => !p.isPareto)} fill="#D5B4B4" />
                 </ScatterChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -239,7 +239,7 @@ export function OptimizerPage() {
                       <td className="py-2.5 pr-3 font-mono">
                         {c.effective_latency_ms != null ? Number(c.effective_latency_ms).toFixed(4) : '—'}
                       </td>
-                      <td className="py-2.5 pr-3 font-mono font-semibold text-[#C23E73]">
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[#867070] dark:text-[#D5B4B4]">
                         {c.speedup_vs_original != null ? `${Number(c.speedup_vs_original).toFixed(3)}×` : '—'}
                       </td>
                       <td className="py-2.5 pr-3 font-mono">
@@ -286,7 +286,7 @@ export function OptimizerPage() {
                     <td className="py-2.5 pr-3 font-mono">{Number(v.params).toLocaleString()}</td>
                     <td className="py-2.5 pr-3 font-mono">{(Number(v.accuracy) * 100).toFixed(2)}%</td>
                     <td className="py-2.5 pr-3 font-mono">{Number(v.median_ms).toFixed(4)}</td>
-                    <td className="py-2.5 font-mono font-semibold text-[#C23E73]">{Number(v.speedup_vs_original).toFixed(3)}×</td>
+                    <td className="py-2.5 font-mono font-semibold text-[#867070] dark:text-[#D5B4B4]">{Number(v.speedup_vs_original).toFixed(3)}×</td>
                   </tr>
                 ))}
               </tbody>

@@ -104,7 +104,7 @@ export function ModelAnalyzerPage() {
           <Button onClick={() => runAction('profile')} disabled={loading}>
             <Play className="h-4 w-4" /> Profile Layers
           </Button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--heading)] transition hover:border-[#86396E] active:scale-[0.97]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-4 py-2.5 text-xs font-medium text-[var(--heading)] transition hover:border-[#D5B4B4] hover:bg-[#E4D0D0]/70 active:scale-[0.97]">
             <Upload className="h-3.5 w-3.5" /> Safe .onnx Upload
             <input
               type="file"
@@ -136,7 +136,7 @@ export function ModelAnalyzerPage() {
           </div>
 
           {typeof result.profiling_caveat === 'string' && (
-            <div className="rounded-2xl border border-[#86396E]/25 bg-[#86396E]/10 dark:bg-[#86396E]/22 px-4 py-3 text-xs text-[#52366F] dark:text-white leading-relaxed">
+            <div className="rounded-2xl border border-[#D5B4B4] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-4 py-3 text-xs text-[#5C4949] dark:text-[#F5EBEB] leading-relaxed">
               {result.profiling_caveat}
             </div>
           )}
@@ -151,8 +151,8 @@ export function ModelAnalyzerPage() {
                 <BarChart data={latencyChart} margin={{ top: 10, right: 20, left: 10, bottom: 45 }}>
                   <defs>
                     <linearGradient id="tfLayerGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#C23E73" />
-                      <stop offset="100%" stopColor="#52366F" />
+                      <stop offset="0%" stopColor="#867070" />
+                      <stop offset="100%" stopColor="#D5B4B4" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

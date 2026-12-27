@@ -74,14 +74,14 @@ export function ChartCard({
           <button
             onClick={handleExportSvg}
             title="Export chart as SVG"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text)] transition hover:bg-[#52366F] hover:text-white hover:border-[#52366F] active:scale-[0.96] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-2.5 py-1 text-[11px] font-medium text-[#5C4949] dark:text-[#F5EBEB] transition hover:bg-[#867070] hover:text-white hover:border-[#867070] active:scale-[0.96] cursor-pointer"
           >
             <Download className="h-3 w-3" /> SVG
           </button>
           <button
             onClick={handleExportPng}
             title="Export chart as PNG"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text)] transition hover:bg-[#86396E] hover:text-white hover:border-[#86396E] active:scale-[0.96] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-2.5 py-1 text-[11px] font-medium text-[#5C4949] dark:text-[#F5EBEB] transition hover:bg-[#D5B4B4] hover:text-[#3E3131] hover:border-[#D5B4B4] active:scale-[0.96] cursor-pointer"
           >
             <Download className="h-3 w-3" /> PNG
           </button>

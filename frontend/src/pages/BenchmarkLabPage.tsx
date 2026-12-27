@@ -156,8 +156,8 @@ export function BenchmarkLabPage() {
                 onClick={() => applyPreset(p)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-all duration-200 active:scale-[0.96] ${
                   selectedPreset === p
-                    ? 'bg-[#52366F] text-white shadow-sm'
-                    : 'border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:bg-[#86396E]/12 hover:text-[var(--heading)]'
+                    ? 'bg-[#867070] text-white shadow-sm'
+                    : 'border border-[var(--border)] bg-[#F5EBEB] dark:bg-[#2D2323] text-[var(--text-muted)] hover:bg-[#E4D0D0] dark:hover:bg-[#3A2E2E] hover:text-[var(--heading)]'
                 }`}
               >
                 {p}
@@ -250,7 +250,7 @@ export function BenchmarkLabPage() {
         <Card className="flex flex-col">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--heading)]">
-              <Terminal className="h-4 w-4 text-[#86396E]" />
+              <Terminal className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" />
               Live Worker Stream
             </div>
             <Badge tone={status === 'completed' ? 'navy' : status === 'running' ? 'purple' : status === 'failed' ? 'rose' : 'neutral'}>
@@ -268,7 +268,7 @@ export function BenchmarkLabPage() {
               className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${Math.round(progress * 100)}%`,
-                background: 'linear-gradient(90deg, #1D356D, #52366F, #86396E, #C23E73)',
+                background: 'linear-gradient(90deg, #E4D0D0, #D5B4B4, #867070)',
               }}
             />
           </div>
@@ -282,7 +282,7 @@ export function BenchmarkLabPage() {
           {activeId && status === 'completed' && (
             <Link
               to={`/alignment?exp=${activeId}`}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C23E73] hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#867070] dark:text-[#D5B4B4] hover:underline"
             >
               Open in Alignment Explorer <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -365,7 +365,7 @@ export function BenchmarkLabPage() {
                   setStatus(exp.status)
                   loadExperimentResults(exp.id)
                 }}
-                className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#86396E]/50 cursor-pointer active:scale-[0.98]"
+                className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D5B4B4] cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs font-semibold text-[var(--heading)]">#{exp.id} {exp.name}</span>

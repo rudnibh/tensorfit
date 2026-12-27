@@ -22,19 +22,23 @@ export function Card({
   )
 }
 
-export type BadgeTone = 'navy' | 'purple' | 'plum' | 'rose' | 'neutral' | 'mint' | 'blue' | 'peach' | 'lavender'
+export type BadgeTone = 'navy' | 'purple' | 'plum' | 'rose' | 'neutral' | 'mint' | 'blue' | 'peach' | 'lavender' | 'taupe' | 'blush' | 'petal' | 'porcelain'
 
+// Harmonized directly to #867070, #D5B4B4, #E4D0D0, #F5EBEB with AA contrast
 const TONE_MAP: Record<BadgeTone, string> = {
-  // High-contrast solid WCAG AA white-text brand pills
-  navy: 'bg-[#1D356D] text-white border-[#1D356D]',
-  purple: 'bg-[#52366F] text-white border-[#52366F]',
-  plum: 'bg-[#86396E] text-white border-[#86396E]',
-  rose: 'bg-[#C23E73] text-white border-[#C23E73]',
-  // Semantic aliases mapped harmoniously to the 4-color brand palette
-  lavender: 'bg-[#52366F] text-white border-[#52366F]',
-  blue: 'bg-[#1D356D] text-white border-[#1D356D]',
-  mint: 'bg-[#1D356D]/10 text-[#1D356D] dark:bg-[#1D356D] dark:text-white border-[#1D356D]/20 dark:border-white/15',
-  peach: 'bg-[#86396E]/12 text-[#86396E] dark:bg-[#86396E] dark:text-white border-[#86396E]/25 dark:border-white/15',
+  taupe: 'bg-[#867070] text-white border-[#867070]',
+  blush: 'bg-[#D5B4B4] text-[#3E3131] border-[#D5B4B4]',
+  petal: 'bg-[#E4D0D0] text-[#463636] border-[#D5B4B4]/70',
+  porcelain: 'bg-[#F5EBEB] text-[#5C4949] border-[#E4D0D0] dark:bg-[#2D2323] dark:text-[#F5EBEB] dark:border-[#E4D0D0]/20',
+  // Legacy tone names remapped seamlessly
+  navy: 'bg-[#867070] text-white border-[#867070]',
+  purple: 'bg-[#D5B4B4] text-[#3E3131] border-[#D5B4B4]',
+  plum: 'bg-[#E4D0D0] text-[#463636] border-[#D5B4B4]/70',
+  rose: 'bg-[#6F5B5B] text-white border-[#6F5B5B]',
+  lavender: 'bg-[#E4D0D0] text-[#463636] border-[#D5B4B4]/70',
+  blue: 'bg-[#D5B4B4] text-[#3E3131] border-[#D5B4B4]',
+  mint: 'bg-[#867070] text-white border-[#867070]',
+  peach: 'bg-[#F5EBEB] text-[#5C4949] border-[#E4D0D0] dark:bg-[#2D2323] dark:text-[#F5EBEB] dark:border-[#E4D0D0]/20',
   neutral: 'bg-[var(--surface-subtle)] text-[var(--text-muted)] border-[var(--border-strong)]',
 }
 
@@ -70,13 +74,13 @@ export function Button({
   const styles = {
     primary: 'tf-btn-primary rounded-full disabled:opacity-50 disabled:shadow-none',
     secondary:
-      'bg-[#52366F] hover:bg-[#86396E] text-white rounded-full shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
+      'bg-[#D5B4B4] hover:bg-[#C8A1A1] text-[#3E3131] rounded-full shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
     navy:
-      'bg-[#1D356D] hover:bg-[#52366F] text-white rounded-full shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
+      'bg-[#867070] hover:bg-[#6F5B5B] text-white rounded-full shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
     ghost:
-      'rounded-full bg-[var(--surface-subtle)] hover:bg-[#86396E]/12 text-[var(--text)] border border-[var(--border)] active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
+      'rounded-full bg-[#F5EBEB] dark:bg-[#2D2323] hover:bg-[#E4D0D0] dark:hover:bg-[#3A2E2E] text-[#463636] dark:text-[#F5EBEB] border border-[#E4D0D0] dark:border-[#E4D0D0]/20 active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
     danger:
-      'rounded-full bg-[#C23E73] hover:bg-[#86396E] text-white shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
+      'rounded-full bg-[#6F5B5B] hover:bg-[#594848] text-white shadow-sm active:scale-[0.97] transition-all duration-200 disabled:opacity-50',
   }
   return (
     <button
@@ -105,7 +109,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       className={cn(
-        'inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] p-1 backdrop-blur-md',
+        'inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border)] bg-[#F5EBEB] dark:bg-[#2D2323] p-1 backdrop-blur-md',
         className,
       )}
     >
@@ -120,7 +124,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               'rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer active:scale-[0.97]',
               active
-                ? 'bg-[#52366F] text-white shadow-sm'
+                ? 'bg-[#867070] text-white shadow-sm'
                 : 'text-[var(--text-muted)] hover:text-[var(--heading)]',
             )}
           >
@@ -136,7 +140,7 @@ export function StatCard({
   label,
   value,
   sub,
-  tone = 'navy',
+  tone = 'taupe',
   icon,
 }: {
   label: string
@@ -146,30 +150,38 @@ export function StatCard({
   icon?: React.ReactNode
 }) {
   const iconBg: Record<BadgeTone, string> = {
-    navy: 'bg-[#1D356D] text-white',
-    purple: 'bg-[#52366F] text-white',
-    plum: 'bg-[#86396E] text-white',
-    rose: 'bg-[#C23E73] text-white',
-    blue: 'bg-[#1D356D] text-white',
-    lavender: 'bg-[#52366F] text-white',
-    mint: 'bg-[#1D356D] text-white',
-    peach: 'bg-[#86396E] text-white',
-    neutral: 'bg-[#52366F] text-white',
+    taupe: 'bg-[#867070] text-white',
+    blush: 'bg-[#D5B4B4] text-[#3E3131]',
+    petal: 'bg-[#E4D0D0] text-[#3E3131]',
+    porcelain: 'bg-[#F5EBEB] text-[#5C4949]',
+    navy: 'bg-[#867070] text-white',
+    purple: 'bg-[#D5B4B4] text-[#3E3131]',
+    plum: 'bg-[#E4D0D0] text-[#3E3131]',
+    rose: 'bg-[#6F5B5B] text-white',
+    blue: 'bg-[#D5B4B4] text-[#3E3131]',
+    lavender: 'bg-[#E4D0D0] text-[#3E3131]',
+    mint: 'bg-[#867070] text-white',
+    peach: 'bg-[#D5B4B4] text-[#3E3131]',
+    neutral: 'bg-[#E4D0D0] text-[#3E3131]',
   }
   const barColor: Record<BadgeTone, string> = {
-    navy: 'from-[#1D356D] to-[#52366F]',
-    purple: 'from-[#52366F] to-[#86396E]',
-    plum: 'from-[#86396E] to-[#C23E73]',
-    rose: 'from-[#C23E73] to-[#86396E]',
-    blue: 'from-[#1D356D] to-[#52366F]',
-    lavender: 'from-[#52366F] to-[#86396E]',
-    mint: 'from-[#1D356D] to-[#86396E]',
-    peach: 'from-[#86396E] to-[#C23E73]',
-    neutral: 'from-[#1D356D] to-[#52366F]',
+    taupe: 'from-[#867070] to-[#D5B4B4]',
+    blush: 'from-[#D5B4B4] to-[#E4D0D0]',
+    petal: 'from-[#E4D0D0] to-[#F5EBEB]',
+    porcelain: 'from-[#E4D0D0] to-[#D5B4B4]',
+    navy: 'from-[#867070] to-[#D5B4B4]',
+    purple: 'from-[#D5B4B4] to-[#867070]',
+    plum: 'from-[#E4D0D0] to-[#D5B4B4]',
+    rose: 'from-[#6F5B5B] to-[#D5B4B4]',
+    blue: 'from-[#867070] to-[#E4D0D0]',
+    lavender: 'from-[#D5B4B4] to-[#E4D0D0]',
+    mint: 'from-[#867070] to-[#D5B4B4]',
+    peach: 'from-[#D5B4B4] to-[#F5EBEB]',
+    neutral: 'from-[#D5B4B4] to-[#E4D0D0]',
   }
   return (
     <Card interactive className="relative overflow-hidden flex flex-col justify-between gap-4 p-5 sm:p-6">
-      <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-90', barColor[tone])} />
+      <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r', barColor[tone])} />
       <div className="flex items-start justify-between gap-3">
         <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
           {label}
@@ -212,13 +224,9 @@ export function EmptyState({
   action?: React.ReactNode
 }) {
   return (
-    <div className="relative overflow-hidden flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)]/70 px-6 py-14 text-center backdrop-blur-xl">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{ background: 'radial-gradient(circle at 50% 0%, #C23E73, #52366F 55%, transparent 75%)' }}
-      />
+    <div className="relative overflow-hidden flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#D5B4B4] bg-[#F5EBEB]/65 dark:bg-[#221B1B]/75 px-6 py-14 text-center backdrop-blur-xl">
       {icon && (
-        <div className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#52366F] to-[#86396E] text-white shadow-md">
+        <div className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#867070] text-white shadow-md">
           {icon}
         </div>
       )}
@@ -262,9 +270,9 @@ export function ErrorBanner({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="mb-5 flex items-center gap-3 rounded-2xl border border-[#C23E73]/30 bg-[#C23E73]/10 dark:bg-[#C23E73]/20 px-4 py-3.5 text-sm font-medium text-[#86396E] dark:text-white backdrop-blur-md"
+      className="mb-5 flex items-center gap-3 rounded-2xl border border-[#D5B4B4] bg-[#F5EBEB] dark:bg-[#3A2828] px-4 py-3.5 text-sm font-medium text-[#5C4949] dark:text-[#F5EBEB] backdrop-blur-md"
     >
-      <span className="h-2 w-2 shrink-0 rounded-full bg-[#C23E73]" />
+      <span className="h-2 w-2 shrink-0 rounded-full bg-[#867070]" />
       <span>{message}</span>
     </div>
   )

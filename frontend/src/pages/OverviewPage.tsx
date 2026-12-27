@@ -45,13 +45,13 @@ export function OverviewPage() {
       {/* Apple-inspired Hero Section with subtle 4-color ambient mesh glow */}
       <section className="tf-card relative overflow-hidden p-7 sm:p-10">
         <div
-          className="pointer-events-none absolute -top-24 -right-20 h-80 w-80 rounded-full blur-3xl opacity-[0.14]"
-          style={{ background: 'linear-gradient(135deg, #1D356D, #52366F, #86396E, #C23E73)' }}
+          className="pointer-events-none absolute -top-24 -right-20 h-80 w-80 rounded-full blur-3xl opacity-[0.45] dark:opacity-[0.18]"
+          style={{ background: 'linear-gradient(135deg, #F5EBEB, #E4D0D0, #D5B4B4)' }}
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full blur-3xl opacity-[0.11]"
-          style={{ background: 'linear-gradient(135deg, #C23E73, #86396E, #52366F)' }}
+          className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full blur-3xl opacity-[0.35] dark:opacity-[0.16]"
+          style={{ background: 'linear-gradient(135deg, #D5B4B4, #867070)' }}
           aria-hidden="true"
         />
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -148,7 +148,7 @@ export function OverviewPage() {
         <Card interactive>
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1D356D] text-white shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#867070] text-white shadow-sm">
                 <Cpu className="h-4 w-4" />
               </div>
               <div>
@@ -158,7 +158,7 @@ export function OverviewPage() {
             </div>
             <Link
               to="/system"
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#52366F] dark:text-[#C23E73] hover:bg-[var(--surface-subtle)] transition"
+              className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#867070] dark:text-[#D5B4B4] hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] transition"
             >
               Full specs →
             </Link>
@@ -207,7 +207,7 @@ export function OverviewPage() {
           <div className="mb-5 flex items-center gap-3">
             <div
               className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-sm"
-              style={{ background: 'linear-gradient(135deg, #52366F, #C23E73)' }}
+              style={{ background: 'linear-gradient(135deg, #867070, #D5B4B4)' }}
             >
               <Sparkles className="h-4 w-4" />
             </div>
@@ -226,11 +226,11 @@ export function OverviewPage() {
               <Link
                 key={item.code}
                 to={item.to}
-                className="group rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#86396E]/40 hover:shadow-md"
+                className="group rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D5B4B4] hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <Badge tone={item.tone}>{item.code}</Badge>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C23E73]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#867070]" />
                 </div>
                 <div className="mt-2.5 text-sm font-semibold text-[var(--heading)]">{item.title}</div>
                 <div className="mt-0.5 text-xs text-[var(--text-muted)]">{item.desc}</div>
@@ -249,7 +249,7 @@ export function OverviewPage() {
           </div>
           <Link
             to="/workspace"
-            className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#52366F] dark:text-[#C23E73] hover:bg-[var(--surface-subtle)] transition"
+            className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#867070] dark:text-[#D5B4B4] hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] transition"
           >
             View workspace →
           </Link>
@@ -275,7 +275,7 @@ export function OverviewPage() {
                   >
                     <td className="py-3.5 pr-4 font-mono text-[var(--text-muted)]">#{exp.id}</td>
                     <td className="py-3.5 pr-4 font-semibold text-[var(--heading)]">
-                      <Link to={`/alignment?exp=${exp.id}`} className="hover:text-[#C23E73] transition">
+                      <Link to={`/alignment?exp=${exp.id}`} className="hover:text-[#867070] transition">
                         {exp.name}
                       </Link>
                     </td>
@@ -298,7 +298,7 @@ export function OverviewPage() {
                       {exp.completed_configs}/{exp.total_configs}
                     </td>
                     <td className="py-3.5 pr-4 font-mono">{exp.inversions_count ?? 0}</td>
-                    <td className="py-3.5 font-mono font-semibold text-[#C23E73]">
+                    <td className="py-3.5 font-mono font-semibold text-[#867070] dark:text-[#D5B4B4]">
                       {exp.max_inversion_speedup ? `${exp.max_inversion_speedup.toFixed(3)}×` : '—'}
                     </td>
                   </tr>

@@ -104,7 +104,7 @@ export function PredictorLabPage() {
               </select>
             </label>
             <label className="flex items-center gap-2 pb-2.5 text-xs font-medium">
-              <input type="checkbox" className="accent-[#C23E73]" checked={logTarget} onChange={(e) => setLogTarget(e.target.checked)} />
+              <input type="checkbox" className="accent-[#867070]" checked={logTarget} onChange={(e) => setLogTarget(e.target.checked)} />
               Log-transform latency
             </label>
             <Button onClick={handleTrain} disabled={training}>
@@ -139,7 +139,7 @@ export function PredictorLabPage() {
       ) : (
         <div className="space-y-6">
           {Boolean(active.single_device_warning) && (
-            <div className="rounded-2xl border border-[#86396E]/25 bg-[#86396E]/10 dark:bg-[#86396E]/22 px-4 py-3 text-xs text-[#52366F] dark:text-white">
+            <div className="rounded-2xl border border-[#D5B4B4] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-4 py-3 text-xs text-[#5C4949] dark:text-[#F5EBEB]">
               Single-device dataset ({(active.device_scope as string[]).join(', ')}): cross-hardware generalization is unavailable until benchmarks from a second device are added.
             </div>
           )}
@@ -173,7 +173,7 @@ export function PredictorLabPage() {
                       <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
                       <YAxis type="number" dataKey="predicted_ms" name="Predicted (ms)" fontSize={11} stroke="var(--text-muted)" />
                       <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                      <Scatter data={scatter} fill="#1D356D" name="Configs" />
+                      <Scatter data={scatter} fill="#867070" name="Configs" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 </ChartCard>
@@ -184,9 +184,9 @@ export function PredictorLabPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                       <XAxis type="number" dataKey="actual_ms" name="Actual (ms)" fontSize={11} stroke="var(--text-muted)" />
                       <YAxis type="number" dataKey="residual_ms" name="Residual (ms)" fontSize={11} stroke="var(--text-muted)" />
-                      <ReferenceLine y={0} stroke="#52366F" strokeDasharray="4 4" />
+                      <ReferenceLine y={0} stroke="#867070" strokeDasharray="4 4" />
                       <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                      <Scatter data={scatter} fill="#C23E73" name="Residual" />
+                      <Scatter data={scatter} fill="#D5B4B4" name="Residual" />
                     </ScatterChart>
                   </ResponsiveContainer>
                 </ChartCard>
@@ -201,7 +201,7 @@ export function PredictorLabPage() {
                         <XAxis type="number" fontSize={10} stroke="var(--text-muted)" />
                         <YAxis type="category" dataKey="name" fontSize={10} width={80} stroke="var(--text-muted)" />
                         <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                        <Bar dataKey="importance" fill="#52366F" radius={[0, 8, 8, 0]} />
+                        <Bar dataKey="importance" fill="#867070" radius={[0, 8, 8, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -215,7 +215,7 @@ export function PredictorLabPage() {
                         <XAxis dataKey="name" fontSize={10} angle={-20} textAnchor="end" stroke="var(--text-muted)" />
                         <YAxis fontSize={11} stroke="var(--text-muted)" />
                         <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                        <Bar dataKey="mae_ms" name="MAE (ms)" fill="#86396E" radius={[8, 8, 0, 0]} />
+                        <Bar dataKey="mae_ms" name="MAE (ms)" fill="#D5B4B4" radius={[8, 8, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartCard>
@@ -237,12 +237,12 @@ export function PredictorLabPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b border-[var(--border)]/60 bg-[#52366F]/10 font-semibold">
+                      <tr className="border-b border-[var(--border)]/60 bg-[#F5EBEB] dark:bg-[#2D2323] font-semibold">
                         <td className="py-3 pr-3 font-mono text-[var(--heading)]">{String(active.algorithm)} (TensorFit)</td>
                         <td className="py-3 pr-3 font-mono">{Number(activeEval.mae_ms).toFixed(4)}</td>
                         <td className="py-3 pr-3 font-mono">{Number(activeEval.rmse_ms).toFixed(4)}</td>
                         <td className="py-3 pr-3 font-mono">{Number(activeEval.mdape_pct).toFixed(1)}%</td>
-                        <td className="py-3 pr-3 font-mono text-[#C23E73]">{activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'}</td>
+                        <td className="py-3 pr-3 font-mono text-[#867070] dark:text-[#D5B4B4]">{activeEval.r2_score != null ? Number(activeEval.r2_score).toFixed(3) : '—'}</td>
                         <td className="py-3 font-mono">{activeEval.spearman_rho != null ? Number(activeEval.spearman_rho).toFixed(3) : '—'}</td>
                       </tr>
                       {Object.entries(baselines).map(([name, m]) => (

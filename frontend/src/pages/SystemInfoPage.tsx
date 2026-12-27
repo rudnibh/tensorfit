@@ -48,7 +48,7 @@ export function SystemInfoPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card interactive>
             <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1D356D] text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#867070] text-white">
                 <Cpu className="h-4 w-4" />
               </div>
               CPU & Memory
@@ -89,7 +89,7 @@ export function SystemInfoPage() {
 
           <Card interactive>
             <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#86396E] text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D5B4B4] text-[#3E3131]">
                 <HardDrive className="h-4 w-4" />
               </div>
               GPU Devices
@@ -123,7 +123,7 @@ export function SystemInfoPage() {
             <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
               <div
                 className="flex h-8 w-8 items-center justify-center rounded-xl text-white"
-                style={{ background: 'linear-gradient(135deg, #1D356D, #52366F, #C23E73)' }}
+                style={{ background: 'linear-gradient(135deg, #867070, #D5B4B4)' }}
               >
                 <Server className="h-4 w-4" />
               </div>

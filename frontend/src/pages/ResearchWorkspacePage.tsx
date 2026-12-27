@@ -126,7 +126,7 @@ export function ResearchWorkspacePage() {
         <Card interactive>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
-              <Cpu className="h-4 w-4 text-[#52366F] dark:text-[#C23E73]" /> Native C++ MatMul Bench
+              <Cpu className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Native C++ MatMul Bench
             </h2>
             <Button variant="navy" onClick={runNativeCpp} disabled={busy === 'native'}>
               <Play className="h-3.5 w-3.5" /> {busy === 'native' ? 'Running...' : 'Run 256×256'}
@@ -150,7 +150,7 @@ export function ResearchWorkspacePage() {
                   <tr key={String(r.impl)} className="border-b border-[var(--border)]/60 last:border-0">
                     <td className="py-2.5 pr-2 font-mono">{String(r.impl)}</td>
                     <td className="py-2.5 pr-2 font-mono font-semibold text-[var(--heading)]">{Number(r.median_ms).toFixed(4)}</td>
-                    <td className="py-2.5 pr-2 font-mono text-[#C23E73]">{Number(r.effective_gflops).toFixed(2)}</td>
+                    <td className="py-2.5 pr-2 font-mono text-[#867070] dark:text-[#D5B4B4]">{Number(r.effective_gflops).toFixed(2)}</td>
                     <td className="py-2.5 font-mono">{Number(r.max_abs_err).toExponential(1)}</td>
                   </tr>
                 ))}
@@ -196,7 +196,7 @@ export function ResearchWorkspacePage() {
                         <a
                           key={fmt}
                           href={api.exportUrl(e.id, fmt)}
-                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium transition hover:bg-[#52366F] hover:text-white hover:border-[#52366F]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-2.5 py-1 text-[11px] font-medium transition hover:bg-[#867070] hover:text-white hover:border-[#867070]"
                         >
                           <Download className="h-3 w-3" /> {fmt.toUpperCase()}
                         </a>
@@ -214,7 +214,7 @@ export function ResearchWorkspacePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
-            <Plus className="h-4 w-4 text-[#C23E73]" /> Log Research Note
+            <Plus className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Log Research Note
           </h2>
           <div className="space-y-3">
             <input className="tf-input w-full" placeholder="Title (e.g., 512 outperforms 497 at B=8)" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -232,7 +232,7 @@ export function ResearchWorkspacePage() {
 
         <Card>
           <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
-            <BookOpen className="h-4 w-4 text-[#52366F] dark:text-[#C23E73]" /> Saved Notes ({notes.length})
+            <BookOpen className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Saved Notes ({notes.length})
           </h2>
           <div className="max-h-[320px] space-y-3 overflow-y-auto pr-1">
             {notes.length === 0 && <p className="text-xs text-[var(--text-muted)]">No research notes yet.</p>}
@@ -242,7 +242,7 @@ export function ResearchWorkspacePage() {
                   <span className="text-sm font-semibold text-[var(--heading)]">{String(n.title)}</span>
                   {n.experiment_id != null && <Badge tone="purple">Exp #{String(n.experiment_id)}</Badge>}
                 </div>
-                {Boolean(n.hypothesis) && <div className="mt-1 text-xs font-medium text-[#86396E] dark:text-[#C23E73]">H: {String(n.hypothesis)}</div>}
+                {Boolean(n.hypothesis) && <div className="mt-1 text-xs font-medium text-[#867070] dark:text-[#D5B4B4]">H: {String(n.hypothesis)}</div>}
                 <p className="mt-1.5 text-xs text-[var(--text-muted)] whitespace-pre-wrap leading-relaxed">{String(n.content)}</p>
               </div>
             ))}

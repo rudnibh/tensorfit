@@ -20,7 +20,7 @@ import { ChartCard } from '../charts/ChartCard'
 import { BatchDimHeatmap } from '../charts/Heatmap'
 import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, SegmentedControl } from '../components/ui'
 
-const SERIES_COLORS = ['#1D356D', '#52366F', '#86396E', '#C23E73', '#3E5FA8', '#A64D8B']
+const SERIES_COLORS = ['#867070', '#B68C8C', '#D5B4B4', '#6E5555', '#9E7B7B', '#C9A9A9']
 
 export function AlignmentExplorerPage() {
   const [params] = useSearchParams()
@@ -191,9 +191,9 @@ export function AlignmentExplorerPage() {
                   key={String(c.dim)}
                   className={`rounded-2xl border p-3.5 transition-all ${
                     isBest
-                      ? 'border-[#1D356D] bg-[#1D356D] text-white shadow-md'
+                      ? 'border-[#867070] bg-[#867070] text-white shadow-md'
                       : isOrig
-                      ? 'border-[#52366F]/50 bg-[#52366F]/10'
+                      ? 'border-[#D5B4B4] bg-[#E4D0D0]/65 dark:bg-[#3A2E2E]'
                       : 'border-[var(--border)] bg-[var(--surface-subtle)]'
                   }`}
                 >
@@ -205,7 +205,7 @@ export function AlignmentExplorerPage() {
                     {c.median_ms != null ? `${Number(c.median_ms).toFixed(4)} ms` : String(c.skip_reason || 'skipped')}
                   </div>
                   {delta != null && !isOrig && (
-                    <div className={`mt-1 font-mono text-[11px] font-medium ${isBest ? 'text-white/90' : delta < 0 ? 'text-[#1D356D] dark:text-white' : 'text-[#C23E73]'}`}>
+                    <div className={`mt-1 font-mono text-[11px] font-medium ${isBest ? 'text-white/90' : delta < 0 ? 'text-[#5C4949] dark:text-[#F5EBEB]' : 'text-[#867070] dark:text-[#D5B4B4]'}`}>
                       {delta > 0 ? '+' : ''}{delta.toFixed(1)}% vs {probeDim}
                     </div>
                   )}
@@ -289,8 +289,8 @@ export function AlignmentExplorerPage() {
                   <ZAxis range={[48, 48]} />
                   <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#1D356D" />
-                  <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#C23E73" />
+                  <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#867070" />
+                  <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#D5B4B4" />
                 </ScatterChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -324,9 +324,9 @@ export function AlignmentExplorerPage() {
                           <td className="py-3 pr-3 font-mono">
                             {String(inv.smaller_dim)} ({Number(inv.smaller_median_ms).toFixed(4)}ms) → {String(inv.larger_dim)} ({Number(inv.larger_median_ms).toFixed(4)}ms)
                           </td>
-                          <td className="py-3 pr-3 font-mono text-[#86396E] dark:text-white/90">+{Number(inv.params_increase_pct).toFixed(1)}%</td>
-                          <td className="py-3 pr-3 font-mono text-[#86396E] dark:text-white/90">+{Number(inv.flops_increase_pct).toFixed(1)}%</td>
-                          <td className="py-3 pr-3 font-mono font-semibold text-[#C23E73]">{Number(inv.latency_speedup).toFixed(3)}×</td>
+                          <td className="py-3 pr-3 font-mono text-[#766363] dark:text-[#E4D0D0]">+{Number(inv.params_increase_pct).toFixed(1)}%</td>
+                          <td className="py-3 pr-3 font-mono text-[#766363] dark:text-[#E4D0D0]">+{Number(inv.flops_increase_pct).toFixed(1)}%</td>
+                          <td className="py-3 pr-3 font-mono font-semibold text-[#867070] dark:text-[#D5B4B4]">{Number(inv.latency_speedup).toFixed(3)}×</td>
                           <td className="py-3">
                             <Badge tone={inv.ci_separated ? 'navy' : 'neutral'}>
                               {inv.ci_separated ? 'Separated' : 'Overlapping'}

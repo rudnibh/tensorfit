@@ -52,7 +52,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Subtle Apple-inspired ambient mesh gradient backdrop */}
+      {/* Subtle warm blush/taupe ambient mesh glow */}
       <div className="tf-mesh-bg" aria-hidden="true" />
 
       {/* Sticky translucent frosted top navigation bar */}
@@ -61,12 +61,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         style={{ backgroundColor: 'var(--surface-topbar)' }}
       >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
-          {/* Brand mark */}
           <NavLink to="/" className="flex shrink-0 items-center gap-3 rounded-xl py-1 pr-2">
             <div
               className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm"
               style={{
-                background: 'linear-gradient(135deg, #1D356D 0%, #52366F 50%, #86396E 85%, #C23E73 100%)',
+                background: 'linear-gradient(135deg, #867070 0%, #B89696 65%, #D5B4B4 100%)',
               }}
             >
               <Cpu className="h-4 w-4" />
@@ -81,10 +80,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </NavLink>
 
-          {/* Desktop centered pill segmented nav */}
           <nav
             aria-label="Primary navigation"
-            className="no-scrollbar hidden items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] p-1 xl:flex"
+            className="no-scrollbar hidden items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 xl:flex"
           >
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -95,8 +93,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   cn(
                     'flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200',
                     isActive
-                      ? 'bg-[#52366F] text-white shadow-sm'
-                      : 'text-[var(--text-muted)] hover:bg-[#86396E]/10 hover:text-[var(--heading)]',
+                      ? 'bg-[#867070] text-white shadow-sm'
+                      : 'text-[var(--text-muted)] hover:bg-[#E4D0D0]/55 dark:hover:bg-[#E4D0D0]/12 hover:text-[var(--heading)]',
                   )
                 }
               >
@@ -106,21 +104,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Right actions */}
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={() => setDark((d) => !d)}
               aria-label="Toggle color theme"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--text)] shadow-sm backdrop-blur-md transition-all duration-200 hover:border-[#86396E]/50 active:scale-[0.96] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--heading)] shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] active:scale-[0.96] cursor-pointer"
             >
               {dark ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-[#C23E73]" />
+                  <Sun className="h-3.5 w-3.5 text-[#D5B4B4]" />
                   <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-[#52366F]" />
+                  <Moon className="h-3.5 w-3.5 text-[#867070]" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
@@ -137,7 +134,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile / Tablet frosted drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex justify-end xl:hidden">
@@ -146,7 +142,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-[#0B0D14]/45 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#3E3131]/35 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
@@ -179,8 +175,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       cn(
                         'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all',
                         isActive
-                          ? 'bg-[#52366F] text-white shadow-sm'
-                          : 'text-[var(--text-muted)] hover:bg-[#86396E]/10 hover:text-[var(--heading)]',
+                          ? 'bg-[#867070] text-white shadow-sm'
+                          : 'text-[var(--text-muted)] hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] hover:text-[var(--heading)]',
                       )
                     }
                   >
@@ -194,7 +190,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* Main page canvas */}
       <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-8 sm:py-10">
         <AnimatePresence mode="wait">
           <motion.div
@@ -209,7 +204,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
       </main>
 
-      {/* Subtle footer */}
       <footer className="relative z-10 border-t border-[var(--border)] py-5">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:px-8">
           <span>TensorFit · Empirical ML Systems Research Platform</span>
