@@ -5,7 +5,12 @@ from __future__ import annotations
 import numpy as np
 
 from tensorfit.analysis.alignment import analyze_dimension_alignment, generate_candidate_dimensions
-from tensorfit.statistics import compare_distributions, detect_inversions, spearman_correlation, summarize_samples
+from tensorfit.statistics import (
+    compare_distributions,
+    detect_inversions,
+    spearman_correlation,
+    summarize_samples,
+)
 
 
 def test_summarize_samples_basic():

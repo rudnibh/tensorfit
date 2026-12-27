@@ -9,7 +9,15 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import (
+    APIRouter,
+    File,
+    HTTPException,
+    Query,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.responses import PlainTextResponse, Response
 
 from backend.app.schemas import (
@@ -203,24 +211,24 @@ def analyze_model_endpoint(req: ModelAnalyzeRequest) -> dict[str, Any]:
         sess.add(row)
         sess.flush()
         analysis["architecture_id"] = row.id
-        for l in analysis["layers"]:
+        for layer in analysis["layers"]:
             sess.add(
                 LayerProfile(
                     model_id=row.id,
-                    layer_index=l["layer_index"],
-                    layer_name=l["layer_name"],
-                    layer_type=l["layer_type"],
-                    input_shape=l["input_shape"],
-                    output_shape=l["output_shape"],
-                    weight_shape=l["weight_shape"],
-                    strides=l["strides"],
-                    contiguous=l["contiguous"],
-                    dtype=l["dtype"],
-                    params_count=l["params_count"],
-                    estimated_flops=l["estimated_flops"],
-                    activation_bytes=l["activation_bytes"],
-                    arithmetic_intensity=l["arithmetic_intensity"],
-                    alignment_flags=l["alignment_flags"],
+                    layer_index=layer["layer_index"],
+                    layer_name=layer["layer_name"],
+                    layer_type=layer["layer_type"],
+                    input_shape=layer["input_shape"],
+                    output_shape=layer["output_shape"],
+                    weight_shape=layer["weight_shape"],
+                    strides=layer["strides"],
+                    contiguous=layer["contiguous"],
+                    dtype=layer["dtype"],
+                    params_count=layer["params_count"],
+                    estimated_flops=layer["estimated_flops"],
+                    activation_bytes=layer["activation_bytes"],
+                    arithmetic_intensity=layer["arithmetic_intensity"],
+                    alignment_flags=layer["alignment_flags"],
                 )
             )
     return analysis
@@ -309,28 +317,28 @@ def profile_model_endpoint(req: ModelProfileRequest) -> dict[str, Any]:
         sess.add(row)
         sess.flush()
         prof["architecture_id"] = row.id
-        for l in prof["layers"]:
+        for layer in prof["layers"]:
             sess.add(
                 LayerProfile(
                     model_id=row.id,
-                    layer_index=l["layer_index"],
-                    layer_name=l["layer_name"],
-                    layer_type=l["layer_type"],
-                    input_shape=l["input_shape"],
-                    output_shape=l["output_shape"],
-                    weight_shape=l["weight_shape"],
-                    strides=l["strides"],
-                    contiguous=l["contiguous"],
-                    dtype=l["dtype"],
-                    params_count=l["params_count"],
-                    estimated_flops=l["estimated_flops"],
-                    activation_bytes=l["activation_bytes"],
-                    arithmetic_intensity=l["arithmetic_intensity"],
-                    measured_latency_ms=l.get("measured_latency_ms"),
-                    latency_pct=l.get("latency_pct"),
-                    memory_alloc_bytes=l.get("memory_alloc_bytes"),
-                    alignment_flags=l["alignment_flags"],
-                    bottleneck_hint=l.get("bottleneck_hint"),
+                    layer_index=layer["layer_index"],
+                    layer_name=layer["layer_name"],
+                    layer_type=layer["layer_type"],
+                    input_shape=layer["input_shape"],
+                    output_shape=layer["output_shape"],
+                    weight_shape=layer["weight_shape"],
+                    strides=layer["strides"],
+                    contiguous=layer["contiguous"],
+                    dtype=layer["dtype"],
+                    params_count=layer["params_count"],
+                    estimated_flops=layer["estimated_flops"],
+                    activation_bytes=layer["activation_bytes"],
+                    arithmetic_intensity=layer["arithmetic_intensity"],
+                    measured_latency_ms=layer.get("measured_latency_ms"),
+                    latency_pct=layer.get("latency_pct"),
+                    memory_alloc_bytes=layer.get("memory_alloc_bytes"),
+                    alignment_flags=layer["alignment_flags"],
+                    bottleneck_hint=layer.get("bottleneck_hint"),
                 )
             )
     return prof

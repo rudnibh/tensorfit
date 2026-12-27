@@ -10,8 +10,6 @@ import random
 import time
 from typing import Any
 
-import numpy as np
-
 from tensorfit.analysis import analyze_pytorch_model
 from tensorfit.models import build_builtin_model
 from tensorfit.prediction import extract_feature_row, predict_latency

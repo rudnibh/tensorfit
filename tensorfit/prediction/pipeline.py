@@ -227,7 +227,7 @@ def run_feature_ablation(
         results[label] = {**metrics, "num_features": len(cols), "dropped_groups": drop}
 
     full_mae = results["full_model"]["mae_ms"]
-    for label, val in results.items():
+    for _label, val in results.items():
         val["delta_mae_vs_full_ms"] = (
             float(val["mae_ms"] - full_mae) if (val["mae_ms"] is not None and full_mae is not None) else None
         )

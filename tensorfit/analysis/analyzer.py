@@ -44,25 +44,23 @@ def _estimate_layer_flops(module: Any, inp_shape: list[int], out_shape: list[int
         num_tokens = math.prod(inp_shape[:-1]) if len(inp_shape) >= 2 else 1
         bias_flops = module.out_features if module.bias is not None else 0
         return float(num_tokens * (2 * module.in_features * module.out_features + bias_flops))
-    if isinstance(module, nn.Conv2d):
-        if len(out_shape) == 4:
-            b, c_out, h_out, w_out = out_shape
-            kh, kw = module.kernel_size if isinstance(module.kernel_size, tuple) else (module.kernel_size, module.kernel_size)
-            c_in_per_group = module.in_channels // module.groups
-            macs = b * c_out * h_out * w_out * c_in_per_group * kh * kw
-            bias_flops = b * c_out * h_out * w_out if module.bias is not None else 0
-            return float(2 * macs + bias_flops)
+    if isinstance(module, nn.Conv2d) and len(out_shape) == 4:
+        b, c_out, h_out, w_out = out_shape
+        kh, kw = module.kernel_size if isinstance(module.kernel_size, tuple) else (module.kernel_size, module.kernel_size)
+        c_in_per_group = module.in_channels // module.groups
+        macs = b * c_out * h_out * w_out * c_in_per_group * kh * kw
+        bias_flops = b * c_out * h_out * w_out if module.bias is not None else 0
+        return float(2 * macs + bias_flops)
     if isinstance(module, (nn.BatchNorm2d, nn.BatchNorm1d, nn.LayerNorm)):
         return float(2 * math.prod(out_shape)) if out_shape else 0.0
     if isinstance(module, (nn.ReLU, nn.GELU, nn.SiLU, nn.Sigmoid, nn.Hardswish)):
         return float(math.prod(out_shape)) if out_shape else 0.0
     if isinstance(module, (nn.MaxPool2d, nn.AvgPool2d, nn.AdaptiveAvgPool2d)):
         return float(math.prod(inp_shape)) if inp_shape else 0.0
-    if isinstance(module, nn.MultiheadAttention):
-        if len(inp_shape) == 3:
-            b, s, d = inp_shape
-            # 4 projections + QK^T + AV
-            return float(4 * 2 * b * s * d * d + 2 * 2 * b * s * s * d)
+    if isinstance(module, nn.MultiheadAttention) and len(inp_shape) == 3:
+        b, s, d = inp_shape
+        # 4 projections + QK^T + AV
+        return float(4 * 2 * b * s * d * d + 2 * 2 * b * s * s * d)
     return 0.0
 
 
@@ -175,14 +173,14 @@ def analyze_pytorch_model(
     trainable_params = sum(p.numel() for p in model_eval.parameters() if p.requires_grad)
     param_bytes = sum(p.numel() * p.element_size() for p in model_eval.parameters())
     buffer_bytes = sum(b.numel() * b.element_size() for b in model_eval.buffers())
-    total_act_bytes = sum(l["activation_bytes"] for l in layers)
-    total_flops = sum(l["estimated_flops"] for l in layers)
+    total_act_bytes = sum(layer["activation_bytes"] for layer in layers)
+    total_flops = sum(layer["estimated_flops"] for layer in layers)
     unaligned_layers = [
-        l["layer_name"]
-        for l in layers
-        if l["alignment_flags"].get("potential_issue") == "unaligned_inner_dim"
+        layer["layer_name"]
+        for layer in layers
+        if layer["alignment_flags"].get("potential_issue") == "unaligned_inner_dim"
     ]
-    non_contig_layers = [l["layer_name"] for l in layers if not l["contiguous"]]
+    non_contig_layers = [layer["layer_name"] for layer in layers if not layer["contiguous"]]
 
     return {
         "name": name,

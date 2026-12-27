@@ -248,10 +248,10 @@ def detect_inversions(
             if s_med <= 0:
                 continue
             for j in range(i + 1, len(ordered)):
-                l = ordered[j]
-                l_params = float(l["params"])
-                l_flops = float(l["flops"])
-                l_med = float(l["median_ms"])
+                larger = ordered[j]
+                l_params = float(larger["params"])
+                l_flops = float(larger["flops"])
+                l_med = float(larger["median_ms"])
                 if not (l_params > s_params and l_flops > s_flops and l_med > 0):
                     continue
                 if l_med >= s_med:
@@ -260,7 +260,7 @@ def detect_inversions(
                 if speedup < min_speedup:
                     continue
                 s_low = float(s.get("ci95_low_ms", s_med))
-                l_high = float(l.get("ci95_high_ms", l_med))
+                l_high = float(larger.get("ci95_high_ms", l_med))
                 ci_sep = l_high < s_low
                 if require_ci_separation and not ci_sep:
                     continue
@@ -268,12 +268,12 @@ def detect_inversions(
                 flops_inc = ((l_flops - s_flops) / s_flops * 100.0) if s_flops > 0 else 0.0
                 red_pct = (s_med - l_med) / s_med * 100.0
                 s_dim = int(s.get("dim", s.get("n", 0)))
-                l_dim = int(l.get("dim", l.get("n", 0)))
+                l_dim = int(larger.get("dim", larger.get("n", 0)))
                 inversions.append(
                     PerformanceInversion(
                         group_key=group_dict,
                         smaller_config_id=s.get("config_hash"),
-                        larger_config_id=l.get("config_hash"),
+                        larger_config_id=larger.get("config_hash"),
                         smaller_dim=s_dim,
                         larger_dim=l_dim,
                         smaller_params=s_params,

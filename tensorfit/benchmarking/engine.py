@@ -10,7 +10,6 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -136,19 +135,17 @@ def check_capability(spec: BenchmarkSpec, torch_mod: Any) -> str | None:
     if spec.operation == "quantized_linear" and spec.precision != "int8":
         return "quantized_linear requires precision='int8'"
 
-    if spec.device == "cpu" and spec.precision == "fp16":
+    if spec.device == "cpu" and spec.precision == "fp16" and spec.operation == "conv2d":
         # Verify small probe works cleanly and fast enough; avoid unsupported kernels
-        if spec.operation == "conv2d":
-            try:
-                x = torch_mod.randn(1, 4, 8, 8, dtype=torch_mod.float16)
-                w = torch_mod.randn(4, 4, 3, 3, dtype=torch_mod.float16)
-                torch_mod.nn.functional.conv2d(x, w, padding=1)
-            except Exception as exc:
-                return f"CPU FP16 conv2d not supported: {exc}"
+        try:
+            x = torch_mod.randn(1, 4, 8, 8, dtype=torch_mod.float16)
+            w = torch_mod.randn(4, 4, 3, 3, dtype=torch_mod.float16)
+            torch_mod.nn.functional.conv2d(x, w, padding=1)
+        except Exception as exc:
+            return f"CPU FP16 conv2d not supported: {exc}"
 
-    if spec.device == "cuda" and spec.precision == "bf16":
-        if not torch_mod.cuda.is_bf16_supported():
-            return "Detected CUDA device does not support BF16"
+    if spec.device == "cuda" and spec.precision == "bf16" and not torch_mod.cuda.is_bf16_supported():
+        return "Detected CUDA device does not support BF16"
 
     if spec.operation == "attention":
         num_heads = int(spec.extra_params.get("num_heads", _pick_heads(spec.n)))

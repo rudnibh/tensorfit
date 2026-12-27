@@ -138,12 +138,11 @@ def profile_pytorch_model(
             record_shapes=True,
             profile_memory=True,
             with_flops=True,
-        ) as prof:
-            with torch.inference_mode():
-                for _ in range(3):
-                    _ = model_eval(dummy)
-                    if target == "cuda":
-                        torch.cuda.synchronize()
+        ) as prof, torch.inference_mode():
+            for _ in range(3):
+                _ = model_eval(dummy)
+                if target == "cuda":
+                    torch.cuda.synchronize()
         key_averages = prof.key_averages()
         sort_key = "cuda_time_total" if target == "cuda" else "cpu_time_total"
         sorted_ops = sorted(
@@ -172,8 +171,8 @@ def profile_pytorch_model(
         ops_summary = [{"name": "profiler_unavailable", "error": str(exc)}]
 
     slowest = sorted(
-        (l for l in profiled_layers if l.get("measured_latency_ms") is not None),
-        key=lambda l: l["measured_latency_ms"],
+        (layer for layer in profiled_layers if layer.get("measured_latency_ms") is not None),
+        key=lambda layer: layer["measured_latency_ms"],
         reverse=True,
     )[:5]
 
@@ -187,13 +186,13 @@ def profile_pytorch_model(
         "layers": profiled_layers,
         "slowest_layers": [
             {
-                "layer_name": l["layer_name"],
-                "layer_type": l["layer_type"],
-                "measured_latency_ms": l["measured_latency_ms"],
-                "latency_pct": l["latency_pct"],
-                "bottleneck_hint": l["bottleneck_hint"],
+                "layer_name": layer["layer_name"],
+                "layer_type": layer["layer_type"],
+                "measured_latency_ms": layer["measured_latency_ms"],
+                "latency_pct": layer["latency_pct"],
+                "bottleneck_hint": layer["bottleneck_hint"],
             }
-            for l in slowest
+            for layer in slowest
         ],
         "operator_summary": ops_summary,
         "trace_path": trace_path_str,

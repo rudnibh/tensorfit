@@ -16,7 +16,6 @@ from rich.table import Table
 from tensorfit.analysis import analyze_pytorch_model, benchmark_alignment_candidates
 from tensorfit.benchmarking import PRESETS, get_preset_config, run_benchmark_experiment
 from tensorfit.benchmarking.runtime_compare import compare_runtimes
-from tensorfit.config import get_settings
 from tensorfit.hardware import capture_environment_snapshot
 from tensorfit.models import build_builtin_model, list_builtin_models
 from tensorfit.optimization import run_pruning_comparison, search_architecture_candidates
@@ -62,7 +61,7 @@ def hardware_cmd(json_out: bool = typer.Option(False, "--json", help="Print raw 
     t.add_row("CPU", "Architecture", cpu.architecture)
     t.add_row("CPU", "Cores (Physical / Logical)", f"{cpu.physical_cores} / {cpu.logical_cores}")
     t.add_row("CPU", "Instruction Sets", ", ".join(cpu.instruction_sets) or "None detected")
-    t.add_row("CPU", "RAM (Avail / Total GiB)", f"{(cpu.available_ram_bytes or 0)/1e9:.2f} / {(cpu.total_ram_bytes or 0)/1e9:.2f}")
+    t.add_row("CPU", "RAM (Avail / Total GiB)", f"{(cpu.available_ram_bytes or 0)/(1024**3):.2f} / {(cpu.total_ram_bytes or 0)/(1024**3):.2f}")
     t.add_row("CPU", "Cache Sizes", ", ".join(f"{k}={v}" for k, v in cpu.cache_sizes.items()) or "Unavailable")
     t.add_row("CPU", "PyTorch Threads", f"{cpu.pytorch_num_threads} (interop: {cpu.pytorch_interop_threads})")
     t.add_row("CPU", "BLAS Backend", cpu.blas_backend or "Unavailable")
@@ -70,7 +69,7 @@ def hardware_cmd(json_out: bool = typer.Option(False, "--json", help="Print raw 
     if snap.gpus:
         for g in snap.gpus:
             t.add_row(f"GPU {g.index}", "Model", g.name or "Unknown")
-            t.add_row(f"GPU {g.index}", "Memory (GiB)", f"{(g.free_memory_bytes or 0)/1e9:.2f} / {(g.total_memory_bytes or 0)/1e9:.2f}")
+            t.add_row(f"GPU {g.index}", "Memory (GiB)", f"{(g.free_memory_bytes or 0)/(1024**3):.2f} / {(g.total_memory_bytes or 0)/(1024**3):.2f}")
             t.add_row(f"GPU {g.index}", "PyTorch CUDA", str(g.cuda_available_in_torch))
             t.add_row(f"GPU {g.index}", "Compute Cap / SMs", f"{g.compute_capability or 'N/A'} / {g.multiprocessor_count or 'N/A'}")
             t.add_row(f"GPU {g.index}", "Precisions", ", ".join(g.supported_precisions) or "Unknown")
@@ -180,9 +179,9 @@ def analyze_cmd(
     table.add_column("Params", justify="right")
     table.add_column("Est. FLOPs", justify="right")
     table.add_column("Alignment")
-    for l in res["layers"][:20]:
-        issue = l["alignment_flags"].get("potential_issue") or "ok"
-        table.add_row(l["layer_name"], l["layer_type"], str(l["output_shape"]), f"{l['params_count']:,}", f"{l['estimated_flops']:,.0f}", issue)
+    for layer in res["layers"][:20]:
+        issue = layer["alignment_flags"].get("potential_issue") or "ok"
+        table.add_row(layer["layer_name"], layer["layer_type"], str(layer["output_shape"]), f"{layer['params_count']:,}", f"{layer['estimated_flops']:,.0f}", issue)
     console.print(table)
 
 
@@ -208,8 +207,8 @@ def profile_cmd(
     table.add_column("Latency (ms)", justify="right")
     table.add_column("% Hook Total", justify="right")
     table.add_column("Hint")
-    for l in res["slowest_layers"]:
-        table.add_row(l["layer_name"], l["layer_type"], f"{l['measured_latency_ms']:.4f}", f"{l['latency_pct']:.1f}%", l["bottleneck_hint"])
+    for layer in res["slowest_layers"]:
+        table.add_row(layer["layer_name"], layer["layer_type"], f"{layer['measured_latency_ms']:.4f}", f"{layer['latency_pct']:.1f}%", layer["bottleneck_hint"])
     console.print(table)
 
 
