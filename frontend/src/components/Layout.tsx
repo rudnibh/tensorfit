@@ -1,31 +1,29 @@
 import React, { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import {
-  Activity,
-  BarChart3,
-  BookOpen,
-  Cpu,
-  FlaskConical,
-  Layers,
-  Menu,
-  Moon,
-  Sparkles,
-  Sun,
-  TrendingUp,
-  X,
-} from 'lucide-react'
+  AlignMark,
+  BenchMark,
+  CaliperMark,
+  DieMark,
+  LayersMark,
+  LogoMark,
+  NotebookMark,
+  OverviewMark,
+  ScatterMark,
+} from './Icons'
 import { cn } from './ui'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: Activity },
-  { to: '/benchmarks', label: 'Benchmark Lab', icon: FlaskConical },
-  { to: '/alignment', label: 'Alignment Explorer', icon: BarChart3 },
-  { to: '/models', label: 'Model Analyzer', icon: Layers },
-  { to: '/optimizer', label: 'Optimizer', icon: Sparkles },
-  { to: '/predictor', label: 'Prediction Lab', icon: TrendingUp },
-  { to: '/workspace', label: 'Workspace', icon: BookOpen },
-  { to: '/system', label: 'System', icon: Cpu },
+  { to: '/', label: 'Overview', icon: OverviewMark },
+  { to: '/benchmarks', label: 'Benchmark Lab', icon: BenchMark },
+  { to: '/alignment', label: 'Alignment Explorer', icon: AlignMark },
+  { to: '/models', label: 'Model Analyzer', icon: LayersMark },
+  { to: '/optimizer', label: 'Optimizer', icon: CaliperMark },
+  { to: '/predictor', label: 'Prediction Lab', icon: ScatterMark },
+  { to: '/workspace', label: 'Workspace', icon: NotebookMark },
+  { to: '/system', label: 'System', icon: DieMark },
 ]
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -51,39 +49,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [dark])
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Subtle warm blush/taupe ambient mesh glow */}
-      <div className="tf-mesh-bg" aria-hidden="true" />
-
-      {/* Sticky translucent frosted top navigation bar */}
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
+      {/* Clean hairline top bar — notebook/press feel */}
       <header
-        className="sticky top-0 z-40 border-b border-[var(--border)] backdrop-blur-2xl backdrop-saturate-150"
+        className="sticky top-0 z-40 border-b border-[var(--border)] backdrop-blur-md"
         style={{ backgroundColor: 'var(--surface-topbar)' }}
       >
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
-          <NavLink to="/" className="flex shrink-0 items-center gap-3 rounded-xl py-1 pr-2">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm"
-              style={{
-                background: 'linear-gradient(135deg, #867070 0%, #B89696 65%, #D5B4B4 100%)',
-              }}
-            >
-              <Cpu className="h-4 w-4" />
-            </div>
-            <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--heading)]">
-                TensorFit
-              </div>
-              <div className="hidden font-mono text-[10px] text-[var(--text-muted)] sm:block">
-                Hardware-Aware Lab
-              </div>
-            </div>
+        <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-7">
+          <NavLink to="/" className="flex shrink-0 items-center gap-2.5 text-[var(--heading)]">
+            <LogoMark className="h-5 w-5 text-[#867070] dark:text-[#D5B4B4]" />
+            <span className="font-serif-display text-[19px] tracking-[-0.015em]">TensorFit</span>
           </NavLink>
 
-          <nav
-            aria-label="Primary navigation"
-            className="no-scrollbar hidden items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 xl:flex"
-          >
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 xl:flex">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -91,14 +69,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 end={to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200',
+                    'flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition-colors',
                     isActive
-                      ? 'bg-[#867070] text-white shadow-sm'
-                      : 'text-[var(--text-muted)] hover:bg-[#E4D0D0]/55 dark:hover:bg-[#E4D0D0]/12 hover:text-[var(--heading)]',
+                      ? 'bg-[#F5EBEB] dark:bg-[#282020] text-[#4E3E3E] dark:text-[#F5EBEB] border border-[#E4D0D0] dark:border-[#E4D0D0]/20'
+                      : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--heading)] hover:bg-[#F5EBEB]/60 dark:hover:bg-[#282020]/70',
                   )
                 }
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <Icon className="h-3.5 w-3.5 shrink-0 opacity-85" />
                 <span>{label}</span>
               </NavLink>
             ))}
@@ -108,25 +86,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setDark((d) => !d)}
               aria-label="Toggle color theme"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--heading)] shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] active:scale-[0.96] cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--heading)] hover:bg-[#F5EBEB] dark:hover:bg-[#282020] cursor-pointer"
             >
-              {dark ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-[#D5B4B4]" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-[#867070]" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
+              {dark ? <Sun className="h-3.5 w-3.5 text-[#D5B4B4]" /> : <Moon className="h-3.5 w-3.5 text-[#867070]" />}
+              <span className="hidden sm:inline">{dark ? 'Light' : 'Dark'}</span>
             </button>
 
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--heading)] xl:hidden cursor-pointer active:scale-[0.96]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--heading)] xl:hidden cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -141,30 +110,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-[#3E3131]/35 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#3A2E2E]/30 backdrop-blur-[2px]"
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              initial={{ x: 300 }}
+              initial={{ x: 280 }}
               animate={{ x: 0 }}
-              exit={{ x: 300 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex w-72 flex-col border-l border-[var(--border)] bg-[var(--surface-solid)]/95 p-5 shadow-2xl backdrop-blur-2xl"
+              exit={{ x: 280 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 flex w-68 flex-col border-l border-[var(--border)] bg-[var(--surface)] p-5"
             >
-              <div className="mb-6 flex items-center justify-between">
-                <span className="text-base font-semibold tracking-tight text-[var(--heading)]">
-                  TensorFit
-                </span>
+              <div className="mb-5 flex items-center justify-between pb-3 border-b border-[var(--border)]">
+                <span className="font-serif-display text-lg text-[var(--heading)]">TensorFit</span>
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation menu"
-                  className="rounded-full p-2 text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  className="rounded-md p-1.5 text-[var(--text-muted)] cursor-pointer"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-              <nav className="space-y-1.5">
+              <nav className="space-y-1">
                 {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                   <NavLink
                     key={to}
@@ -173,10 +139,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all',
+                        'flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium',
                         isActive
-                          ? 'bg-[#867070] text-white shadow-sm'
-                          : 'text-[var(--text-muted)] hover:bg-[#F5EBEB] dark:hover:bg-[#2D2323] hover:text-[var(--heading)]',
+                          ? 'bg-[#F5EBEB] dark:bg-[#282020] text-[#4E3E3E] dark:text-[#F5EBEB] border border-[#E4D0D0] dark:border-[#E4D0D0]/20'
+                          : 'text-[var(--text-muted)] hover:bg-[#F5EBEB]/60',
                       )
                     }
                   >
@@ -190,24 +156,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-8 sm:px-7 sm:py-10">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
           >
             {children}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      <footer className="relative z-10 border-t border-[var(--border)] py-5">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:px-8">
-          <span>TensorFit · Empirical ML Systems Research Platform</span>
-          <span className="font-mono">Measured hardware telemetry · Zero fabricated metrics</span>
+      <footer className="border-t border-[var(--border)] py-5">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:px-7">
+          <span className="font-serif-display text-sm text-[var(--heading)]">TensorFit</span>
+          <span className="font-mono text-[11px]">v0.1.0 · MIT License</span>
         </div>
       </footer>
     </div>

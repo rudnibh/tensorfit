@@ -9,7 +9,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Sparkles, Scissors } from 'lucide-react'
+import { CaliperMark } from '../components/Icons'
+import { Scissors } from 'lucide-react'
 import { api } from '../services/api'
 import { ChartCard } from '../charts/ChartCard'
 import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, formatBytes, formatNum } from '../components/ui'
@@ -142,7 +143,7 @@ export function OptimizerPage() {
             Validate on hardware
           </label>
           <Button onClick={handleSearch} disabled={loading}>
-            <Sparkles className="h-4 w-4" /> {loading ? 'Searching...' : 'Find Candidates'}
+            <CaliperMark className="h-4 w-4" /> {loading ? 'Searching...' : 'Find candidates'}
           </Button>
           <Button variant="secondary" onClick={handlePruning} disabled={pruningLoading}>
             <Scissors className="h-4 w-4" /> {pruningLoading ? 'Running Exp G...' : 'Run Pruning Exp G'}
@@ -299,7 +300,7 @@ export function OptimizerPage() {
         <EmptyState
           title="Run an architecture search or pruning experiment"
           description="TensorFit searches valid hardware-friendly architectures preserving residual and attention-head constraints, then validates candidates on actual hardware."
-          icon={<Sparkles className="h-5 w-5" />}
+          icon={<CaliperMark className="h-6 w-6" />}
         />
       )}
     </div>

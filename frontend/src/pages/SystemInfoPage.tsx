@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Cpu, HardDrive, RefreshCw, Server } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { api } from '../services/api'
 import type { EnvironmentSnapshot } from '../types'
 import { Badge, Button, Card, ErrorBanner, PageHeader, SkeletonCard, formatBytes } from '../components/ui'
@@ -47,12 +47,9 @@ export function SystemInfoPage() {
       {snap && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card interactive>
-            <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#867070] text-white">
-                <Cpu className="h-4 w-4" />
-              </div>
-              CPU & Memory
-            </h2>
+              <h2 className="mb-3 flex items-center gap-2 font-serif-display text-xl text-[var(--heading)]">
+                CPU & Memory
+              </h2>
             <dl className="space-y-2.5 text-xs">
               {[
                 ['Processor', snap.cpu.model_name || 'Unavailable'],
@@ -88,10 +85,7 @@ export function SystemInfoPage() {
           </Card>
 
           <Card interactive>
-            <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D5B4B4] text-[#3E3131]">
-                <HardDrive className="h-4 w-4" />
-              </div>
+            <h2 className="mb-3 font-serif-display text-xl text-[var(--heading)]">
               GPU Devices
             </h2>
             {snap.gpus.length === 0 ? (
@@ -120,14 +114,8 @@ export function SystemInfoPage() {
           </Card>
 
           <Card className="lg:col-span-2">
-            <h2 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-[var(--heading)]">
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-white"
-                style={{ background: 'linear-gradient(135deg, #867070, #D5B4B4)' }}
-              >
-                <Server className="h-4 w-4" />
-              </div>
-              Software Stack & Reproducibility Fingerprint
+            <h2 className="mb-3 font-serif-display text-xl text-[var(--heading)]">
+              Software Stack
             </h2>
             <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-4">
               {[

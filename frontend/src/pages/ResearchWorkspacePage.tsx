@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Download, Play, Plus, BookOpen, Cpu } from 'lucide-react'
+import { DieMark, NotebookMark } from '../components/Icons'
+import { Download, Play, Plus } from 'lucide-react'
 import { api } from '../services/api'
 import type { ExperimentSummary } from '../types'
 import { Badge, Button, Card, ErrorBanner, PageHeader } from '../components/ui'
@@ -126,7 +127,7 @@ export function ResearchWorkspacePage() {
         <Card interactive>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
-              <Cpu className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Native C++ MatMul Bench
+              <DieMark className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Native C++ MatMul Bench
             </h2>
             <Button variant="navy" onClick={runNativeCpp} disabled={busy === 'native'}>
               <Play className="h-3.5 w-3.5" /> {busy === 'native' ? 'Running...' : 'Run 256×256'}
@@ -232,7 +233,7 @@ export function ResearchWorkspacePage() {
 
         <Card>
           <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-[var(--heading)]">
-            <BookOpen className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Saved Notes ({notes.length})
+            <NotebookMark className="h-4 w-4 text-[#867070] dark:text-[#D5B4B4]" /> Saved Notes ({notes.length})
           </h2>
           <div className="max-h-[320px] space-y-3 overflow-y-auto pr-1">
             {notes.length === 0 && <p className="text-xs text-[var(--text-muted)]">No research notes yet.</p>}

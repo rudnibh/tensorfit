@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Layers, Play, Upload } from 'lucide-react'
+import { LayersMark } from '../components/Icons'
+import { Play, Upload } from 'lucide-react'
 import { api } from '../services/api'
 import type { LayerProfileItem } from '../types'
 import { ChartCard } from '../charts/ChartCard'
@@ -99,7 +100,7 @@ export function ModelAnalyzerPage() {
             </select>
           </label>
           <Button variant="secondary" onClick={() => runAction('analyze')} disabled={loading}>
-            <Layers className="h-4 w-4" /> Analyze
+            <LayersMark className="h-4 w-4" /> Analyze
           </Button>
           <Button onClick={() => runAction('profile')} disabled={loading}>
             <Play className="h-4 w-4" /> Profile Layers
@@ -120,7 +121,7 @@ export function ModelAnalyzerPage() {
         <EmptyState
           title="Select a model to inspect"
           description="Analyze computes exact parameter counts, forward-hook tensor shapes/strides, and analytical FLOPs. Profile adds measured end-to-end and per-layer hook timings plus a Chrome trace."
-          icon={<Layers className="h-5 w-5" />}
+          icon={<LayersMark className="h-6 w-6" />}
         />
       ) : (
         <div className="space-y-6">

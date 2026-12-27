@@ -13,7 +13,8 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts'
-import { BarChart3, Search } from 'lucide-react'
+import { AlignMark } from '../components/Icons'
+import { Search } from 'lucide-react'
 import { api } from '../services/api'
 import type { BenchmarkRow, ExperimentSummary } from '../types'
 import { ChartCard } from '../charts/ChartCard'
@@ -220,7 +221,7 @@ export function AlignmentExplorerPage() {
         <EmptyState
           title="No alignment dataset loaded"
           description="Select a completed benchmark experiment or run Experiment A (alignment) in the Benchmark Lab."
-          icon={<BarChart3 className="h-5 w-5" />}
+          icon={<AlignMark className="h-6 w-6" />}
         />
       ) : (
         <div className="space-y-6">

@@ -11,7 +11,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Play, TrendingUp } from 'lucide-react'
+import { ScatterMark } from '../components/Icons'
+import { Play } from 'lucide-react'
 import { api } from '../services/api'
 import { ChartCard } from '../charts/ChartCard'
 import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, SegmentedControl, StatCard } from '../components/ui'
@@ -134,7 +135,7 @@ export function PredictorLabPage() {
         <EmptyState
           title="No trained latency predictor yet"
           description="Run at least 12 benchmark configurations in the Benchmark Lab, then click Train Predictor."
-          icon={<TrendingUp className="h-5 w-5" />}
+          icon={<ScatterMark className="h-6 w-6" />}
         />
       ) : (
         <div className="space-y-6">

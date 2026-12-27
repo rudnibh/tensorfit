@@ -1,5 +1,4 @@
 import React, { useRef } from 'react'
-import { Download } from 'lucide-react'
 import { Card } from '../components/ui'
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -49,7 +48,7 @@ export function ChartCard({
       canvas.height = Math.max(1, Math.floor(rect.height * scale))
       const ctx = canvas.getContext('2d')
       if (ctx) {
-        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface-solid').trim() || '#FFFFFF'
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#FFFFFF'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         ctx.scale(scale, scale)
         ctx.drawImage(img, 0, 0, rect.width, rect.height)
@@ -66,24 +65,24 @@ export function ChartCard({
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-semibold tracking-tight text-[var(--heading)]">{title}</h3>
+          <h3 className="font-serif-display text-lg font-normal text-[var(--heading)]">{title}</h3>
           {subtitle && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {controls}
           <button
             onClick={handleExportSvg}
-            title="Export chart as SVG"
-            className="inline-flex items-center gap-1 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-2.5 py-1 text-[11px] font-medium text-[#5C4949] dark:text-[#F5EBEB] transition hover:bg-[#867070] hover:text-white hover:border-[#867070] active:scale-[0.96] cursor-pointer"
+            title="Export SVG"
+            className="rounded-md border border-[var(--border)] px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)] hover:bg-[#F5EBEB] hover:text-[#4E3E3E] dark:hover:bg-[#282020] cursor-pointer"
           >
-            <Download className="h-3 w-3" /> SVG
+            SVG
           </button>
           <button
             onClick={handleExportPng}
-            title="Export chart as PNG"
-            className="inline-flex items-center gap-1 rounded-full border border-[#E4D0D0] bg-[#F5EBEB] dark:bg-[#2D2323] dark:border-[#E4D0D0]/20 px-2.5 py-1 text-[11px] font-medium text-[#5C4949] dark:text-[#F5EBEB] transition hover:bg-[#D5B4B4] hover:text-[#3E3131] hover:border-[#D5B4B4] active:scale-[0.96] cursor-pointer"
+            title="Export PNG"
+            className="rounded-md border border-[var(--border)] px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)] hover:bg-[#F5EBEB] hover:text-[#4E3E3E] dark:hover:bg-[#282020] cursor-pointer"
           >
-            <Download className="h-3 w-3" /> PNG
+            PNG
           </button>
         </div>
       </div>
