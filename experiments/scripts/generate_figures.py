@@ -51,8 +51,8 @@ def generate_figures(csv_path: Path, out_dir: Path) -> list[Path]:
         for idx, (bs, grp) in enumerate(sorted(lin.groupby("batch_size"), key=lambda x: x[0])):
             grp = grp.sort_values("n")
             med = grp["median_ms"].to_numpy()
-            yerr_low = np.clip(med - grp["ci95_low_ms"].fillna(med).to_numpy(), 0, None)
-            yerr_high = np.clip(grp["ci95_high_ms"].fillna(med).to_numpy() - med, 0, None)
+            yerr_low = np.clip(med - grp["ci95_low_ms"].fillna(grp["median_ms"]).to_numpy(), 0, None)
+            yerr_high = np.clip(grp["ci95_high_ms"].fillna(grp["median_ms"]).to_numpy() - med, 0, None)
             ax.errorbar(
                 grp["n"], med, yerr=[yerr_low, yerr_high],
                 marker="o", markersize=4.5, linewidth=1.8, capsize=2.5,

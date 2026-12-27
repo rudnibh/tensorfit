@@ -95,6 +95,34 @@ make build-cpp
 .venv/bin/tensorfit export --experiment-id 1 --format csv --out results/exp1.csv
 ```
 
+## Measured Findings (Intel i5-13420H + NVIDIA RTX 4050 Laptop GPU)
+
+All numbers below were measured on PyTorch `2.16.0+cu132` (MKL/oneDNN on CPU, CUDA 13.2 / cuDNN 9.28 on GPU); raw CSVs and reproduction scripts live in `results/` and `experiments/scripts/generate_figures.py`.
+
+### Experiment B — Smaller Does Not Always Mean Faster (176 configs/device)
+
+- **CPU (i5-13420H, 4 threads, FP32):** **160 inversions (122 CI-separated)** — e.g. `linear B=64` **1023 (3.1433 ms) → 1024 (0.4017 ms), 7.825× faster**; `linear B=8` **497 (0.1324 ms) → 512 (0.0274 ms), 4.835× faster**.
+- **GPU (RTX 4050 Laptop, FP32):** **358 inversions (276 CI-separated)** — e.g. `linear B=8` **504 (0.1850 ms) → 512 (0.0267 ms), 6.938× faster**; `matmul B=32` **63 (0.3344 ms) → 65 (0.0617 ms), 5.418× faster**.
+- Notably, `linear` at `769` also beat `768` on both CPU (`B=32`, 6.432×) and GPU (`B=64`, 5.623×), underscoring why alignment rules must be tested empirically rather than assumed.
+
+![CPU Latency vs Dimension](results/figures/cpu/latency_vs_dimension.png)
+
+![CUDA Batch vs Dimension Heatmap](results/figures/cuda/batch_dim_heatmap.png)
+
+### Latency Predictor Generalization (`hist_gradient_boosting`, 352 combined rows)
+
+| Split Strategy | MAE (ms) | MdAPE (%) | R² | Spearman ρ |
+|---|---:|---:|---:|---:|
+| `grouped_random` | 1.7816 | 40.1% | 0.897 | 0.864 |
+| `unseen_dimensions` | 8.8763 | 35.0% | 0.642 | 0.947 |
+| `unseen_family` | 0.1132 | 70.6% | 0.366 | 0.362 |
+| `cross_hardware` (CPU → GPU) | 15.9452 | 195.5% | −123.105 | 0.811 |
+
+### Runtime Comparison (MLP, CPU, `B=16`)
+
+- PyTorch eager: `0.2384 ms`
+- ONNX Runtime: **`0.1261 ms`** (**1.89× faster**, `90.4 ms` init/export overhead, max abs err `9.31e-08`)
+
 ## Research Documentation
 
 - [Methodology](research/methodology.md)
