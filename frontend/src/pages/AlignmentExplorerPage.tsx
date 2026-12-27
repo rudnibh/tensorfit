@@ -240,10 +240,15 @@ export function AlignmentExplorerPage() {
               />
             }
           >
-            <ResponsiveContainer width="100%" height={340}>
-              <LineChart data={lineData} margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
+            <ResponsiveContainer width="100%" height={360}>
+              <LineChart data={lineData} margin={{ top: 14, right: 20, left: 10, bottom: 26 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="dim" stroke="var(--text-muted)" fontSize={11} label={{ value: 'Dimension N', position: 'insideBottom', offset: -6, fontSize: 11, fill: 'var(--text-muted)' }} />
+                <XAxis
+                  dataKey="dim"
+                  stroke="var(--text-muted)"
+                  fontSize={11}
+                  label={{ value: 'Dimension N', position: 'insideBottom', offset: -14, fontSize: 11, fill: 'var(--text-muted)' }}
+                />
                 <YAxis
                   scale={scaleMode === 'log' ? 'log' : 'auto'}
                   domain={scaleMode === 'log' ? ['auto', 'auto'] : [0, 'auto']}
@@ -251,51 +256,49 @@ export function AlignmentExplorerPage() {
                   fontSize={11}
                   label={{ value: 'Median Latency (ms)', angle: -90, position: 'insideLeft', fontSize: 11, fill: 'var(--text-muted)' }}
                 />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)', borderRadius: 10, fontSize: 12 }} />
+                <Legend verticalAlign="top" align="right" height={30} wrapperStyle={{ fontSize: 11 }} />
                 {batches.map((b, i) => (
                   <Line
                     key={b}
-                    type="monotone"
+                    type="linear"
                     dataKey={`B${b}`}
                     name={`Batch ${b}`}
                     stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                    strokeWidth={2.2}
-                    dot={{ r: 3.2 }}
+                    strokeWidth={1.9}
+                    dot={{ r: 3 }}
                   />
                 ))}
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <ChartCard
-              title="Batch Size × Dimension Heatmap"
-              subtitle="Log-scaled 4-color ramp showing where optimal dimensions shift with batch size."
-              filename={`heatmap_exp${expId}`}
-            >
-              <BatchDimHeatmap data={heatmapData} />
-            </ChartCard>
+          <ChartCard
+            title="Batch Size × Dimension Heatmap"
+            subtitle="Log-scaled median latency across tested widths and batch sizes."
+            filename={`heatmap_exp${expId}`}
+          >
+            <BatchDimHeatmap data={heatmapData} />
+          </ChartCard>
 
-            <ChartCard
-              title="FLOPs vs. Measured Latency"
-              subtitle="Log-log scatter contrasting analytical FLOP count against empirical runtime."
-              filename={`flops_vs_latency_exp${expId}`}
-            >
-              <ResponsiveContainer width="100%" height={290}>
-                <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis type="number" dataKey="flops" scale="log" domain={['auto', 'auto']} name="FLOPs" stroke="var(--text-muted)" fontSize={11} />
-                  <YAxis type="number" dataKey="latency" scale="log" domain={['auto', 'auto']} name="Latency (ms)" stroke="var(--text-muted)" fontSize={11} />
-                  <ZAxis range={[48, 48]} />
-                  <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface-solid)', borderColor: 'var(--border-strong)', borderRadius: 14, fontSize: 12 }} />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#867070" />
-                  <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#D5B4B4" />
-                </ScatterChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </div>
+          <ChartCard
+            title="FLOPs vs. Measured Latency"
+            subtitle="Log-log scatter contrasting analytical FLOP count against empirical runtime."
+            filename={`flops_vs_latency_exp${expId}`}
+          >
+            <ResponsiveContainer width="100%" height={300}>
+              <ScatterChart margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis type="number" dataKey="flops" scale="log" domain={['auto', 'auto']} name="FLOPs" stroke="var(--text-muted)" fontSize={11} />
+                <YAxis type="number" dataKey="latency" scale="log" domain={['auto', 'auto']} name="Latency (ms)" stroke="var(--text-muted)" fontSize={11} />
+                <ZAxis range={[48, 48]} />
+                <Tooltip cursor={{ strokeDasharray: '3 3' }} contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)', borderRadius: 10, fontSize: 12 }} />
+                <Legend verticalAlign="top" align="right" height={28} wrapperStyle={{ fontSize: 11 }} />
+                <Scatter name="Multiple of 64" data={flopsScatter.filter((d) => d.aligned)} fill="#867070" />
+                <Scatter name="Other dimensions" data={flopsScatter.filter((d) => !d.aligned)} fill="#D5B4B4" />
+              </ScatterChart>
+            </ResponsiveContainer>
+          </ChartCard>
 
           <Card>
             <h2 className="mb-4 text-base font-semibold text-[var(--heading)]">

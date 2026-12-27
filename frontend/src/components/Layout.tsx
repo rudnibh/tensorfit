@@ -61,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="font-serif-display text-[19px] tracking-[-0.015em]">TensorFit</span>
           </NavLink>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 xl:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -95,7 +95,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--heading)] xl:hidden cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--heading)] lg:hidden cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -105,7 +105,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end xl:hidden">
+          <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

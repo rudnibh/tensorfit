@@ -49,12 +49,12 @@ export function BatchDimHeatmap({
     return `rgb(${r}, ${g}, ${b})`
   }
 
-  const cellW = 54
-  const cellH = 36
-  const padL = 58
-  const padB = 34
+  const cellW = 48
+  const cellH = 44
+  const padL = 52
+  const padB = 30
   const padT = 8
-  const width = padL + cols.length * cellW + 12
+  const width = padL + cols.length * cellW + 8
   const height = padT + rows.length * cellH + padB
 
   return (
@@ -69,19 +69,19 @@ export function BatchDimHeatmap({
               — <span className="font-mono font-semibold text-[var(--heading)]">{hovered.value.toFixed(4)} ms</span>
             </>
           ) : (
-            'Hover a tile to inspect median latency (log₁₀ color scale).'
+            'Hover a cell for exact median latency.'
           )}
         </span>
         <span className="flex items-center gap-2 font-medium">
           <span>Fast</span>
           <span
-            className="inline-block h-2.5 w-28 rounded-full border border-[#E4D0D0]"
+            className="inline-block h-2.5 w-24 rounded-full border border-[#E4D0D0]"
             style={{ background: 'linear-gradient(90deg, #F5EBEB, #E4D0D0, #D5B4B4, #867070)' }}
           />
           <span>Slow</span>
         </span>
       </div>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-full" style={{ minWidth: Math.min(width, 520) }}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-full" style={{ minWidth: 680 }}>
         {rows.map((r, ri) => (
           <g key={r}>
             <text
